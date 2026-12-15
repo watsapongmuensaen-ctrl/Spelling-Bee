@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling Bee Champion - เกมสะกดคำแสนสนุก</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Google Fonts: Fredoka (สำหรับภาษาอังกฤษน่ารักๆ) และ Prompt (สำหรับภาษาไทย) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        display: ['Fredoka', 'Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        honey: {
+                            light: '#FFFDF7',
+                            base: '#FFD166',
+                            dark: '#F4A261',
+                            deep: '#E76F51'
+                        },
+                        choco: '#4A3B32',
+                        mint: '#06D6A0',
+                        coral: '#EF476F'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFDF7;
+            background-image: radial-gradient(#FFD166 1.5px, transparent 1.5px), radial-gradient(#FFD166 1.5px, #FFFDF7 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: #4A3B32;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* อนิเมชันมาสคอตน้องผึ้ง */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        @keyframes flapLeft {
+            0%, 100% { transform: rotate(0deg) scaleY(1); }
+            50% { transform: rotate(-25deg) scaleY(0.8); }
+        }
+        @keyframes flapRight {
+            0%, 100% { transform: rotate(0deg) scaleY(1); }
+            50% { transform: rotate(25deg) scaleY(0.8); }
+        }
+        @keyframes bounceJoy {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-20px) scale(1.1); }
+            60% { transform: translateY(-5px) scale(0.95); }
+        }
+        @keyframes shakeSad {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px) rotate(-5deg); }
+            40%, 80% { transform: translateX(8px) rotate(5deg); }
+        }
+
+        .bee-float { animation: float 3s ease-in-out infinite; }
+        .bee-joy { animation: bounceJoy 0.8s ease-in-out; }
+        .bee-sad { animation: shakeSad 0.6s ease-in-out; }
+        .wing-left { transform-origin: 45px 45px; animation: flapLeft 0.15s infinite; }
+        .wing-right { transform-origin: 75px 45px; animation: flapRight 0.15s infinite; }
+
+        /* สไตล์ปุ่มแบบ 3D น่ารักๆ */
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 5px 0 rgba(74, 59, 50, 0.25);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(74, 59, 50, 0.25);
+        }
+        .btn-3d:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* คีย์บอร์ดจำลอง */
+        .key-btn {
+            transition: all 0.08s ease;
+            box-shadow: 0 4px 0 #D6C7B2;
+        }
+        .key-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #D6C7B2;
+        }
+
+        /* ช่องใส่ตัวอักษร */
+        .letter-box {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .letter-pop {
+            transform: scale(1.15);
+        }
+
+        /* คลื่นเสียงตอน AI พูด */
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .speaking-ring {
+            animation: pulseRing 1.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- ================= HEADER / NAVBAR ================= -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b-4 border-honey-base sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <!-- โลโก้เกม -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="confirmReturnHome()">
+                <div class="w-10 h-10 bg-honey-base rounded-2xl flex items-center justify-center text-2xl shadow-inner border-2 border-choco">
+                    🐝
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-xl sm:text-2xl text-choco leading-none tracking-wide">
+                        SPELLING <span class="text-honey-deep">BEE</span>
+                    </h1>
+                    <p class="text-xs text-choco/70 font-medium">AI Pronunciation Challenge</p>
+                </div>
+            </div>
+
+            <!-- แถบสถานะขณะเล่น (ซ่อนอยู่เมื่ออยู่หน้าแรก) -->
+            <div id="game-hud" class="hidden flex items-center gap-3 sm:gap-5">
+                <!-- โหมดและระดับ -->
+                <div class="hidden md:flex flex-col items-end">
+                    <span id="hud-mode" class="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-honey-base/40 text-choco">Practice</span>
+                    <span id="hud-level" class="text-xs text-choco/70 font-medium">Level: Easy</span>
+                </div>
+
+                <!-- คะแนน -->
+                <div class="bg-honey-light border-2 border-honey-base px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-star text-yellow-500"></i>
+                    <span class="font-display font-bold text-lg" id="hud-score">0</span>
+                </div>
+
+                <!-- คอมโบ -->
+                <div id="hud-streak-box" class="hidden bg-orange-100 border-2 border-orange-400 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 shadow-sm">
+                    <span class="text-sm">🔥</span>
+                    <span class="font-display font-bold text-orange-600" id="hud-streak">0</span>
+                </div>
+
+                <!-- หัวใจ (เฉพาะโหมดแข่งขัน) -->
+                <div id="hud-lives-box" class="hidden bg-red-50 border-2 border-coral/40 px-3 py-1.5 rounded-2xl flex items-center gap-1 shadow-sm">
+                    <span id="hud-lives" class="text-sm sm:text-base tracking-widest">❤️❤️❤️</span>
+                </div>
+
+                <!-- เวลาถอยหลัง (เฉพาะโหมดแข่งขัน) -->
+                <div id="hud-timer-box" class="hidden bg-choco text-white px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow-sm min-w-[75px] justify-center">
+                    <i class="fa-regular fa-clock text-honey-base"></i>
+                    <span class="font-display font-bold text-lg" id="hud-timer">30</span>
+                </div>
+
+                <!-- ปุ่มตั้งค่าเสียง / กลับหน้าหลัก -->
+                <button onclick="confirmReturnHome()" title="กลับหน้าหลัก" class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 text-choco flex items-center justify-center transition">
+                    <i class="fa-solid fa-house"></i>
+                </button>
+            </div>
+
+            <!-- ปุ่มตั้งค่าเสียงหน้าแรก -->
+            <div id="home-controls" class="flex items-center gap-2">
+                <button onclick="toggleSoundEffects()" id="sfx-toggle-btn" class="px-3 py-2 rounded-xl bg-honey-light border-2 border-honey-base text-choco text-sm font-medium flex items-center gap-2 hover:bg-honey-base/30 transition">
+                    <i class="fa-solid fa-volume-high text-honey-deep"></i>
+                    <span class="hidden sm:inline">เสียงเอฟเฟกต์: เปิด</span>
+                </button>
+                <button onclick="openModal('how-to-modal')" class="px-3 py-2 rounded-xl bg-choco text-white text-sm font-medium flex items-center gap-2 hover:bg-choco/90 transition">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>กติกา</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-grow flex items-center justify-center p-4">
+
+        <!-- 1. หน้าแรก (START SCREEN) -->
+        <section id="screen-start" class="w-full max-w-3xl bg-white rounded-3xl border-4 border-choco shadow-xl p-6 sm:p-10 text-center relative overflow-hidden">
+            <!-- ตกแต่งมุม -->
+            <div class="absolute -top-6 -left-6 w-24 h-24 bg-honey-base/30 rounded-full"></div>
+            <div class="absolute -bottom-8 -right-8 w-32 h-32 bg-honey-dark/20 rounded-full"></div>
+
+            <!-- มาสคอตน้องผึ้ง -->
+            <div class="w-32 h-32 mx-auto mb-2 bee-float">
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <!-- ปีกซ้าย -->
+                    <ellipse cx="40" cy="40" rx="22" ry="14" fill="#E0F7FA" stroke="#4A3B32" stroke-width="3" class="wing-left"/>
+                    <!-- ปีกขวา -->
+                    <ellipse cx="80" cy="40" rx="22" ry="14" fill="#E0F7FA" stroke="#4A3B32" stroke-width="3" class="wing-right"/>
+                    <!-- เหล็กใน -->
+                    <polygon points="55,102 65,102 60,114" fill="#4A3B32"/>
+                    <!-- ลำตัว -->
+                    <ellipse cx="60" cy="70" rx="28" ry="34" fill="#FFD166" stroke="#4A3B32" stroke-width="4"/>
+                    <!-- ลายคาดตัวผึ้ง -->
+                    <path d="M 34 62 Q 60 68 86 62" stroke="#4A3B32" stroke-width="6" fill="none"/>
+                    <path d="M 35 76 Q 60 82 85 76" stroke="#4A3B32" stroke-width="6" fill="none"/>
+                    <path d="M 42 90 Q 60 95 78 90" stroke="#4A3B32" stroke-width="5" fill="none"/>
+                    <!-- หนวด -->
+                    <path d="M 50 38 Q 42 22 34 24" stroke="#4A3B32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="34" cy="24" r="3.5" fill="#4A3B32"/>
+                    <path d="M 70 38 Q 78 22 86 24" stroke="#4A3B32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="86" cy="24" r="3.5" fill="#4A3B32"/>
+                    <!-- ตา -->
+                    <circle cx="49" cy="50" r="4.5" fill="#4A3B32"/>
+                    <circle cx="50.5" cy="48.5" r="1.5" fill="#FFFFFF"/>
+                    <circle cx="71" cy="50" r="4.5" fill="#4A3B32"/>
+                    <circle cx="72.5" cy="48.5" r="1.5" fill="#FFFFFF"/>
+                    <!-- แก้มแดง -->
+                    <ellipse cx="42" cy="55" rx="4" ry="2.5" fill="#EF476F" opacity="0.6"/>
+                    <ellipse cx="78" cy="55" rx="4" ry="2.5" fill="#EF476F" opacity="0.6"/>
+                    <!-- ปากยิ้ม -->
+                    <path d="M 55 54 Q 60 60 65 54" stroke="#4A3B32" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-choco mb-2">
+                ยินดีต้อนรับสู่เวที <span class="text-honey-deep">Spelling Bee!</span>
+            </h2>
+            <p class="text-choco/80 text-sm sm:text-base max-w-xl mx-auto mb-6">
+                ตั้งใจฟังเสียงอ่านคำศัพท์จาก <strong>น้องผึ้ง AI</strong> แล้วสะกดคำให้ถูกต้องตามลำดับตัวอักษร พร้อมกติกาตัวช่วยแบบการแข่งขันจริง!
+            </p>
+
+            <!-- การตั้งค่าก่อนเริ่มเกม -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left mb-6">
+                <!-- เลือกโหมดการเล่น -->
+                <div class="bg-honey-light p-4 rounded-2xl border-2 border-honey-base">
+                    <label class="block font-bold text-choco mb-2 text-sm">
+                        <i class="fa-solid fa-gamepad text-honey-deep mr-1"></i> 1. เลือกโหมดการเล่น
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="selectMode('practice')" id="btn-mode-practice" class="mode-card p-3 rounded-xl border-2 border-choco bg-honey-base text-choco font-bold text-center transition">
+                            <div class="text-xl mb-1">🌱</div>
+                            <div class="text-sm">ฝึกซ้อม</div>
+                            <div class="text-[11px] font-normal opacity-80">เห็นช่องคำ • ไม่จับเวลา</div>
+                        </button>
+                        <button type="button" onclick="selectMode('competition')" id="btn-mode-competition" class="mode-card p-3 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
+                            <div class="text-xl mb-1">🏆</div>
+                            <div class="text-sm">แข่งขันจริง</div>
+                            <div class="text-[11px] font-normal opacity-80">ซ่อนช่อง • จับเวลา 30 วิ</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- เลือกระดับความยาก -->
+                <div class="bg-honey-light p-4 rounded-2xl border-2 border-honey-base">
+                    <label class="block font-bold text-choco mb-2 text-sm">
+                        <i class="fa-solid fa-layer-group text-honey-deep mr-1"></i> 2. เลือกระดับคำศัพท์
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" onclick="selectDifficulty('all')" id="btn-diff-all" class="diff-card p-2.5 rounded-xl border-2 border-choco bg-honey-base/70 text-choco font-bold text-center transition">
+                            <div class="text-lg">🌟</div>
+                            <div class="text-xs sm:text-sm">ทั้งหมด</div>
+                            <div class="text-[10px] font-normal">รวมทุกคำ (59 คำ)</div>
+                        </button>
+                        <button type="button" onclick="selectDifficulty('easy')" id="btn-diff-easy" class="diff-card p-2.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
+                            <div class="text-lg">🍯</div>
+                            <div class="text-xs sm:text-sm">ง่าย</div>
+                            <div class="text-[10px] font-normal">3-5 ตัวอักษร</div>
+                        </button>
+                        <button type="button" onclick="selectDifficulty('medium')" id="btn-diff-medium" class="diff-card p-2.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
+                            <div class="text-lg">🐝</div>
+                            <div class="text-xs sm:text-sm">ปานกลาง</div>
+                            <div class="text-[10px] font-normal">6-8 ตัวอักษร</div>
+                        </button>
+                        <button type="button" onclick="selectDifficulty('hard')" id="btn-diff-hard" class="diff-card p-2.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
+                            <div class="text-lg">👑</div>
+                            <div class="text-xs sm:text-sm">ยาก</div>
+                            <div class="text-[10px] font-normal">9+ ตัวอักษร</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- เลือกสำเนียงเสียง AI (ถ้าเบราว์เซอร์รองรับ) -->
+            <div class="mb-6 flex flex-col sm:flex-row items-center justify-center gap-3 bg-gray-50 p-3 rounded-2xl border border-gray-200">
+                <span class="text-xs font-bold text-choco flex items-center gap-1.5">
+                    <i class="fa-solid fa-microphone-lines text-honey-deep"></i> เลือกเสียงผู้ประกาศ AI:
+                </span>
+                <select id="voice-select" class="text-xs sm:text-sm bg-white border border-gray-300 rounded-xl px-3 py-1.5 text-choco focus:outline-none focus:border-honey-deep max-w-[260px] truncate">
+                    <option value="">กำลังโหลดเสียงภาษาอังกฤษ...</option>
+                </select>
+                <button type="button" onclick="testVoice()" class="text-xs bg-honey-base/50 hover:bg-honey-base text-choco font-bold px-3 py-1.5 rounded-xl transition">
+                    <i class="fa-solid fa-volume-high"></i> ทดสอบเสียง
+                </button>
+            </div>
+
+            <!-- ปุ่มเริ่มเกม -->
+            <button onclick="startGame()" class="btn-3d w-full sm:w-auto px-10 py-4 bg-honey-deep hover:bg-[#d95f42] text-white font-display font-bold text-xl rounded-2xl border-2 border-choco flex items-center justify-center gap-3 mx-auto">
+                <i class="fa-solid fa-play"></i>
+                <span>เริ่มการแข่งขันเลย!</span>
+            </button>
+        </section>
+
+        <!-- 2. หน้าเล่นเกม (GAMEPLAY SCREEN) -->
+        <section id="screen-game" class="hidden w-full max-w-4xl flex flex-col items-center gap-4 sm:gap-6">
+            
+            <!-- กล่องควบคุมหลัก -->
+            <div class="w-full bg-white rounded-3xl border-4 border-choco shadow-xl p-5 sm:p-8 relative">
+                
+                <!-- หมายเลขข้อ -->
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs sm:text-sm font-bold bg-honey-light border border-honey-base px-3 py-1 rounded-full text-choco">
+                        คำที่ <span id="question-number">1</span> <span id="question-total">/ 10</span>
+                    </span>
+                    <span id="word-length-hint" class="text-xs sm:text-sm font-bold text-honey-deep bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
+                        จำนวน: 5 ตัวอักษร
+                    </span>
+                </div>
+
+                <!-- ส่วนแสดงตัวละครน้องผึ้ง AI และปุ่มฟังเสียง -->
+                <div class="flex flex-col items-center my-2">
+                    <div class="relative flex items-center justify-center mb-3">
+                        <!-- วงแหวนคลื่นเสียง -->
+                        <div id="ai-speaking-ring" class="hidden absolute w-24 h-24 rounded-full bg-honey-base/60 speaking-ring"></div>
+                        
+                        <!-- ตัวน้องผึ้ง -->
+                        <div id="bee-mascot" class="w-24 h-24 sm:w-28 sm:h-28 bee-float cursor-pointer relative z-10" onclick="speakCurrentWord(1.0)" title="คลิกเพื่อฟังคำศัพท์">
+                            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow">
+                                <ellipse cx="40" cy="40" rx="22" ry="14" fill="#E0F7FA" stroke="#4A3B32" stroke-width="3" class="wing-left"/>
+                                <ellipse cx="80" cy="40" rx="22" ry="14" fill="#E0F7FA" stroke="#4A3B32" stroke-width="3" class="wing-right"/>
+                                <polygon points="55,102 65,102 60,114" fill="#4A3B32"/>
+                                <ellipse cx="60" cy="70" rx="28" ry="34" fill="#FFD166" stroke="#4A3B32" stroke-width="4"/>
+                                <path d="M 34 62 Q 60 68 86 62" stroke="#4A3B32" stroke-width="6" fill="none"/>
+                                <path d="M 35 76 Q 60 82 85 76" stroke="#4A3B32" stroke-width="6" fill="none"/>
+                                <path d="M 42 90 Q 60 95 78 90" stroke="#4A3B32" stroke-width="5" fill="none"/>
+                                <path d="M 50 38 Q 42 22 34 24" stroke="#4A3B32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                                <circle cx="34" cy="24" r="3.5" fill="#4A3B32"/>
+                                <path d="M 70 38 Q 78 22 86 24" stroke="#4A3B32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                                <circle cx="86" cy="24" r="3.5" fill="#4A3B32"/>
+                                <!-- หน้าตาเปลี่ยนตามสถานะ -->
+                                <g id="bee-face-normal">
+                                    <circle cx="49" cy="50" r="4.5" fill="#4A3B32"/>
+                                    <circle cx="50.5" cy="48.5" r="1.5" fill="#FFFFFF"/>
+                                    <circle cx="71" cy="50" r="4.5" fill="#4A3B32"/>
+                                    <circle cx="72.5" cy="48.5" r="1.5" fill="#FFFFFF"/>
+                                    <path d="M 55 54 Q 60 60 65 54" stroke="#4A3B32" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                </g>
+                                <g id="bee-face-happy" class="hidden">
+                                    <path d="M 44 50 Q 49 44 54 50" stroke="#4A3B32" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                    <path d="M 66 50 Q 71 44 76 50" stroke="#4A3B32" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                    <path d="M 53 53 Q 60 63 67 53 Z" fill="#EF476F" stroke="#4A3B32" stroke-width="2"/>
+                                </g>
+                                <g id="bee-face-sad" class="hidden">
+                                    <path d="M 45 47 L 53 53 M 53 47 L 45 53" stroke="#4A3B32" stroke-width="3" stroke-linecap="round"/>
+                                    <path d="M 67 47 L 75 53 M 75 47 L 67 53" stroke="#4A3B32" stroke-width="3" stroke-linecap="round"/>
+                                    <path d="M 54 58 Q 60 52 66 58" stroke="#4A3B32" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                </g>
+                                <ellipse cx="42" cy="55" rx="4" ry="2.5" fill="#EF476F" opacity="0.6"/>
+                                <ellipse cx="78" cy="55" rx="4" ry="2.5" fill="#EF476F" opacity="0.6"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- ปุ่มตัวช่วยการแข่งขัน (Competition Controls) -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                        <button onclick="speakCurrentWord(1.0)" class="btn-3d px-4 py-2.5 bg-honey-base hover:bg-yellow-400 text-choco font-bold rounded-2xl border-2 border-choco text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-volume-high text-base"></i>
+                            <span>ฟังอีกครั้ง</span>
+                        </button>
+                        <button onclick="speakCurrentWord(0.55)" class="btn-3d px-4 py-2.5 bg-sky-200 hover:bg-sky-300 text-choco font-bold rounded-2xl border-2 border-choco text-sm flex items-center gap-2">
+                            <span>🐢</span>
+                            <span>พูดช้าลง</span>
+                        </button>
+                        <button onclick="speakDefinitionAndContext()" class="btn-3d px-4 py-2.5 bg-purple-200 hover:bg-purple-300 text-choco font-bold rounded-2xl border-2 border-choco text-sm flex items-center gap-2">
+                            <span>📖</span>
+                            <span>ความหมาย / ตัวอย่าง</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- กล่องแสดงคำใบ้ความหมายและประโยคตัวอย่าง (จะโชว์เมื่อกดปุ่มความหมาย) -->
+                <div id="context-box" class="hidden mt-4 p-3.5 bg-purple-50 border-2 border-purple-200 rounded-2xl text-center transition-all">
+                    <p class="text-xs sm:text-sm text-choco font-medium mb-1">
+                        <span class="font-bold text-purple-700">ความหมาย:</span> <span id="hint-meaning">...</span>
+                    </p>
+                    <p class="text-xs sm:text-sm text-choco/80 italic">
+                        <span class="font-bold text-purple-700 not-italic">ประโยคตัวอย่าง:</span> "<span id="hint-sentence">...</span>"
+                    </p>
+                </div>
+
+                <!-- พื้นที่แสดงตัวอักษรที่ผู้เล่นสะกด (Spelling Display) -->
+                <div class="mt-6 mb-4">
+                    <div id="letter-slots-container" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 min-h-[56px] sm:min-h-[64px] px-2">
+                        <!-- ช่องตัวอักษรจะถูกสร้างด้วย JS -->
+                    </div>
+                    <p id="input-helper-text" class="text-center text-xs text-choco/50 mt-2">
+                        พิมพ์ตัวอักษรจากคีย์บอร์ด หรือกดปุ่มด้านล่าง
+                    </p>
+                </div>
+
+                <!-- แถบแจ้งเตือนผลลัพธ์ (Feedback Banner) -->
+                <div id="feedback-banner" class="hidden my-3 p-3 rounded-2xl text-center font-bold text-sm sm:text-base border-2 transition-all">
+                    <!-- ข้อความแจ้งเตือนถูก/ผิด -->
+                </div>
+
+                <!-- ปุ่มยืนยันคำตอบ / ข้าม -->
+                <div class="flex items-center justify-center gap-3 mt-4">
+                    <button id="btn-clear" onclick="clearInput()" class="btn-3d px-4 py-3 bg-gray-200 hover:bg-gray-300 text-choco font-bold rounded-2xl border-2 border-choco text-sm sm:text-base">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> ล้างคำ
+                    </button>
+                    <button id="btn-submit" onclick="checkSpelling()" class="btn-3d flex-grow max-w-xs px-6 py-3 bg-mint hover:bg-[#05c290] text-choco font-display font-bold rounded-2xl border-2 border-choco text-base sm:text-lg shadow-md">
+                        <i class="fa-solid fa-check-circle mr-1.5"></i> ส่งคำตอบ (Enter)
+                    </button>
+                    <button id="btn-next" onclick="nextQuestion()" class="hidden btn-3d flex-grow max-w-xs px-6 py-3 bg-honey-deep hover:bg-[#d95f42] text-white font-display font-bold rounded-2xl border-2 border-choco text-base sm:text-lg">
+                        <span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- แป้นพิมพ์บนหน้าจอ (ON-SCREEN QWERTY KEYBOARD) -->
+            <div id="onscreen-keyboard" class="w-full max-w-3xl bg-white/95 p-2.5 sm:p-4 rounded-3xl border-4 border-choco shadow-lg">
+                <!-- แถวที่ 1: Q - P -->
+                <div class="flex justify-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2">
+                    <button onclick="handleLetterInput('Q')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">Q</button>
+                    <button onclick="handleLetterInput('W')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">W</button>
+                    <button onclick="handleLetterInput('E')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">E</button>
+                    <button onclick="handleLetterInput('R')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">R</button>
+                    <button onclick="handleLetterInput('T')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">T</button>
+                    <button onclick="handleLetterInput('Y')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">Y</button>
+                    <button onclick="handleLetterInput('U')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">U</button>
+                    <button onclick="handleLetterInput('I')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">I</button>
+                    <button onclick="handleLetterInput('O')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">O</button>
+                    <button onclick="handleLetterInput('P')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">P</button>
+                </div>
+                <!-- แถวที่ 2: A - L -->
+                <div class="flex justify-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2 px-3">
+                    <button onclick="handleLetterInput('A')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">A</button>
+                    <button onclick="handleLetterInput('S')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">S</button>
+                    <button onclick="handleLetterInput('D')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">D</button>
+                    <button onclick="handleLetterInput('F')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">F</button>
+                    <button onclick="handleLetterInput('G')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">G</button>
+                    <button onclick="handleLetterInput('H')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">H</button>
+                    <button onclick="handleLetterInput('J')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">J</button>
+                    <button onclick="handleLetterInput('K')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">K</button>
+                    <button onclick="handleLetterInput('L')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">L</button>
+                </div>
+                <!-- แถวที่ 3: Z - M + Backspace -->
+                <div class="flex justify-center gap-1 sm:gap-1.5 px-1">
+                    <button onclick="handleLetterInput('Z')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">Z</button>
+                    <button onclick="handleLetterInput('X')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">X</button>
+                    <button onclick="handleLetterInput('C')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">C</button>
+                    <button onclick="handleLetterInput('V')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">V</button>
+                    <button onclick="handleLetterInput('B')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">B</button>
+                    <button onclick="handleLetterInput('N')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">N</button>
+                    <button onclick="handleLetterInput('M')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">M</button>
+                    <button onclick="handleBackspace()" class="key-btn px-3 sm:px-5 h-11 sm:h-12 bg-coral/20 hover:bg-coral/40 border-2 border-choco rounded-xl font-bold text-choco flex items-center justify-center" title="ลบตัวอักษร">
+                        <i class="fa-solid fa-delete-left text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. หน้าสรุปผลคะแนน (SUMMARY SCREEN) -->
+        <section id="screen-summary" class="hidden w-full max-w-2xl bg-white rounded-3xl border-4 border-choco shadow-xl p-6 sm:p-10 text-center">
+            <div class="text-6xl mb-3" id="summary-trophy">🏆</div>
+            <h2 class="font-display font-bold text-3xl text-choco mb-1" id="summary-title">ยอดเยี่ยมมาก!</h2>
+            <p class="text-choco/70 text-sm mb-6" id="summary-subtitle">คุณผ่านการทดสอบ Spelling Bee เรียบร้อยแล้ว</p>
+
+            <!-- การ์ดสถิติ -->
+            <div class="grid grid-cols-3 gap-3 mb-6">
+                <div class="bg-honey-light p-4 rounded-2xl border-2 border-honey-base">
+                    <div class="text-xs text-choco/70 font-bold mb-1">คะแนนรวม</div>
+                    <div class="font-display font-bold text-2xl sm:text-3xl text-honey-deep" id="sum-score">0</div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-2xl border-2 border-mint">
+                    <div class="text-xs text-choco/70 font-bold mb-1">สะกดถูกต้อง</div>
+                    <div class="font-display font-bold text-2xl sm:text-3xl text-emerald-600" id="sum-correct">0/10</div>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-2xl border-2 border-orange-300">
+                    <div class="text-xs text-choco/70 font-bold mb-1">คอมโบสูงสุด</div>
+                    <div class="font-display font-bold text-2xl sm:text-3xl text-orange-500" id="sum-streak">0</div>
+                </div>
+            </div>
+
+            <!-- รายการทบทวนคำศัพท์ที่เล่นไป -->
+            <div class="text-left mb-6">
+                <h3 class="font-bold text-sm text-choco mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-honey-deep"></i> สรุปคำศัพท์ในรอบนี้:
+                </h3>
+                <div id="summary-word-list" class="max-h-52 overflow-y-auto space-y-2 pr-1">
+                    <!-- รายการคำศัพท์จะถูกเพิ่มโดย JS -->
+                </div>
+            </div>
+
+            <!-- ปุ่มเล่นอีกครั้ง / กลับหน้าหลัก -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="startGame()" class="btn-3d px-8 py-3.5 bg-honey-deep hover:bg-[#d95f42] text-white font-display font-bold text-lg rounded-2xl border-2 border-choco flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง
+                </button>
+                <button onclick="returnToHome()" class="btn-3d px-8 py-3.5 bg-honey-light hover:bg-honey-base text-choco font-display font-bold text-lg rounded-2xl border-2 border-choco flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-house"></i> เปลี่ยนโหมด / ระดับ
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="w-full text-center py-3 text-xs text-choco/60">
+        🐝 Spelling Bee Interactive Web Game • รองรับทั้งคีย์บอร์ดและหน้าจอสัมผัส
+    </footer>
+
+    <!-- ================= MODALS (กล่องข้อความแจ้งเตือนและกติกา) ================= -->
+    <!-- Modal กติกาการเล่น -->
+    <div id="how-to-modal" class="hidden fixed inset-0 bg-choco/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-choco max-w-lg w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('how-to-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-choco font-bold">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="font-display font-bold text-2xl text-choco mb-3 flex items-center gap-2">
+                <span>🐝</span> กติกาการแข่งขัน Spelling Bee
+            </h3>
+            <ul class="space-y-2.5 text-sm text-choco/90 mb-6">
+                <li class="flex items-start gap-2">
+                    <span class="font-bold text-honey-deep">1.</span>
+                    <span>เมื่อเริ่มข้อใหม่ <strong>น้องผึ้ง AI</strong> จะออกเสียงคำศัพท์ภาษาอังกฤษให้ฟัง</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="font-bold text-honey-deep">2.</span>
+                    <span>ผู้เล่นสามารถกดปุ่มตัวช่วยได้เหมือนการแข่งขันจริง: <strong>ฟังอีกครั้ง</strong>, <strong>พูดช้าลง (🐢)</strong> หรือขอดู <strong>ความหมายและประโยคตัวอย่าง (📖)</strong></span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="font-bold text-honey-deep">3.</span>
+                    <span>สะกดคำศัพท์โดยเรียงตัวอักษรให้ถูกต้องผ่านคีย์บอร์ดหรือแป้นพิมพ์บนหน้าจอ แล้วกด <strong>ส่งคำตอบ</strong></span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="font-bold text-honey-deep">4.</span>
+                    <span><strong>โหมดแข่งขันจริง:</strong> จะไม่บอกจำนวนตัวอักษรล่วงหน้า มีเวลาข้อละ 30 วินาที และมีโอกาสตอบผิดได้ 3 ครั้ง (❤️)</span>
+                </li>
+            </ul>
+            <button onclick="closeModal('how-to-modal')" class="btn-3d w-full py-3 bg-honey-base text-choco font-bold rounded-2xl border-2 border-choco">
+                เข้าใจแล้ว ลุยเลย!
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal ยืนยันการออกจากเกม -->
+    <div id="confirm-home-modal" class="hidden fixed inset-0 bg-choco/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-choco max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="text-4xl mb-2">🤔</div>
+            <h3 class="font-display font-bold text-xl text-choco mb-2">กลับสู่หน้าหลัก?</h3>
+            <p class="text-sm text-choco/70 mb-5">ความคืบหน้าและคะแนนในรอบปัจจุบันจะไม่ถูกบันทึก</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('confirm-home-modal')" class="btn-3d flex-1 py-2.5 bg-gray-200 text-choco font-bold rounded-xl border-2 border-choco">
+                    เล่นต่อ
+                </button>
+                <button onclick="returnToHome()" class="btn-3d flex-1 py-2.5 bg-coral text-white font-bold rounded-xl border-2 border-choco">
+                    ออกเลย
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        /**
+         * 1. คลังคำศัพท์ (CUSTOM WORD LIST FROM IMAGES)
+         * รวมคำศัพท์ทั้งหมด 59 คำจากตารางที่แนบมา พร้อมความหมาย ประเภทคำ และประโยคตัวอย่าง
+         */
+        const CUSTOM_WORDS = [
+            { word: "LIVE", meaning: "มีชีวิต, เป็นๆ (คุณศัพท์)", sentence: "The aquarium has many live sea creatures." },
+            { word: "DIE", meaning: "ตาย, สูญสิ้น (คำนาม/กริยา)", sentence: "Plants will die without water and sunlight." },
+            { word: "DEATH", meaning: "ความตาย, แน่นิ่ง (คำนาม)", sentence: "The brave hero was not afraid of death." },
+            { word: "BODY", meaning: "ร่างกาย, ลำตัว (คำนาม)", sentence: "Regular exercise keeps your body strong and healthy." },
+            { word: "SHAPE", meaning: "รูปร่าง, ทรวดทรง (คำนาม)", sentence: "A triangle is a shape with three straight sides." },
+            { word: "HAIR", meaning: "ผม, ขน (คำนาม)", sentence: "She brushed her long brown hair before school." },
+            { word: "HEAD", meaning: "หัว (คำนาม)", sentence: "Wear a helmet to protect your head when cycling." },
+            { word: "EYE", meaning: "ตา (คำนาม)", sentence: "The doctor checked my left eye during the exam." },
+            { word: "EYELASH", meaning: "ขนตา, แส้ (คำนาม)", sentence: "A tiny eyelash fell onto her cheek." },
+            { word: "BROW", meaning: "หน้าผาก (คำนาม)", sentence: "He wiped the sweat from his brow after running." },
+            { word: "EYEBROW", meaning: "ขนคิ้ว (คำนาม)", sentence: "She raised one eyebrow in surprise." },
+            { word: "BROWS", meaning: "คิ้ว (ทั้งสองข้าง) (คำนาม)", sentence: "He knitted his brows while thinking hard." },
+            { word: "NOSE", meaning: "จมูก (คำนาม)", sentence: "A dog has a very strong sense of smell in its nose." },
+            { word: "MOUTH", meaning: "ปาก (คำนาม)", sentence: "Please cover your mouth when you cough or sneeze." },
+            { word: "MOUSTACHE", meaning: "หนวด (ที่ริมฝีปากบน) (คำนาม)", sentence: "My grandfather has a thick white moustache." },
+            { word: "STOMACH", meaning: "ท้อง, ท้องน้อย (คำนาม)", sentence: "Eating too fast can give you a stomach ache." },
+            { word: "BACK", meaning: "หลัง, ถอยหลัง (คำนาม)", sentence: "He carried a heavy backpack on his back." },
+            { word: "WAIST", meaning: "สะเอว (คำนาม)", sentence: "She tied a colorful belt around her waist." },
+            { word: "TAIL", meaning: "หาง, ปลาย, ท้าย (คำนาม)", sentence: "The happy puppy wagged its tail quickly." },
+            { word: "BONE", meaning: "กระดูก, ก้าง (คำนาม)", sentence: "The dog buried its favorite bone in the yard." },
+            { word: "SKIN", meaning: "ผิวหนัง, เปลือก (คำนาม)", sentence: "Drink plenty of water to keep your skin healthy." },
+            { word: "HEART", meaning: "หัวใจ, กลางใจ (คำนาม)", sentence: "Your heart beats faster when you run." },
+            { word: "LUNG", meaning: "ปอด (คำนาม)", sentence: "Fresh air is very good for every lung." },
+            { word: "BLOOD", meaning: "เลือด (คำนาม)", sentence: "The heart pumps blood through the entire body." },
+            { word: "GRANDMOTHER", meaning: "ย่า, ยาย (คำนาม)", sentence: "My grandmother bakes delicious cookies for us." },
+            { word: "BROTHER", meaning: "น้องชาย, พี่ชาย (คำนาม)", sentence: "My older brother helps me with my homework." },
+            { word: "SISTER", meaning: "น้องสาว, พี่สาว (คำนาม)", sentence: "I share a bedroom with my younger sister." },
+            { word: "YOUNG", meaning: "หนุ่ม, สาว (คำนาม/คุณศัพท์)", sentence: "The young children played happily in the park." },
+            { word: "COUSIN", meaning: "ลูกพี่ลูกน้อง (คำนาม)", sentence: "My cousin is visiting us during the summer holiday." },
+            { word: "UNCLE", meaning: "ลุง, อาผู้ชาย, น้าผู้ชาย (คำนาม)", sentence: "My uncle taught me how to fish by the river." },
+            { word: "AUNT", meaning: "ป้า, น้าผู้หญิง, อาผู้หญิง (คำนาม)", sentence: "My aunt sent me a nice gift for my birthday." },
+            { word: "NOTEBOOK", meaning: "สมุดบันทึก (คำนาม)", sentence: "Write down the new vocabulary words in your notebook." },
+            { word: "OFFICE", meaning: "สำนักงาน (คำนาม)", sentence: "My father works in a tall office building downtown." },
+            { word: "LIBRARY", meaning: "ห้องสมุด (คำนาม)", sentence: "You can borrow interesting books from the school library." },
+            { word: "BICYCLE", meaning: "รถจักรยาน (คำนาม)", sentence: "She rides her red bicycle to the park every evening." },
+            { word: "MOTORCYCLE", meaning: "รถมอเตอร์ไซค์ (คำนาม)", sentence: "Always wear a helmet when riding a motorcycle." },
+            { word: "BUS", meaning: "รถโดยสาร (คำนาม)", sentence: "We waited at the station for the morning bus." },
+            { word: "TRAIN", meaning: "รถไฟ (คำนาม)", sentence: "The high-speed train arrived right on schedule." },
+            { word: "AIRPLANE", meaning: "เครื่องบิน (คำนาม)", sentence: "The airplane flew high above the white clouds." },
+            { word: "BOAT", meaning: "เรือ, เรือบด(ลำเล็ก) (คำนาม)", sentence: "We rowed a small wooden boat across the lake." },
+            { word: "SHIP", meaning: "เรือทะเล (คำนาม)", sentence: "The huge cargo ship sailed across the ocean." },
+            { word: "CROCODILE", meaning: "จระเข้ท้องเหลือง (คำนาม)", sentence: "A large crocodile was resting near the riverbank." },
+            { word: "GIRAFFE", meaning: "ยีราฟ (คำนาม)", sentence: "The tall giraffe eats leaves from the top of trees." },
+            { word: "MONKEY", meaning: "ลิง, ชะนี (คำนาม)", sentence: "A playful monkey swung from branch to branch." },
+            { word: "SNAKE", meaning: "งู, งูพิษ (คำนาม)", sentence: "Be careful of the green snake hiding in the grass." },
+            { word: "COBRA", meaning: "งูเห่า (คำนาม)", sentence: "The king cobra spread its hood when startled." },
+            { word: "SOLDIER", meaning: "ทหาร (คำนาม)", sentence: "The brave soldier marched in the parade." },
+            { word: "TEACHER", meaning: "ครู, ผู้สอน (คำนาม)", sentence: "Our English teacher explained the lesson clearly." },
+            { word: "DRIVER", meaning: "คนขับรถ (คำนาม)", sentence: "The bus driver greeted all the students with a smile." },
+            { word: "CARPENTER", meaning: "ช่างไม้ (คำนาม)", sentence: "A skilled carpenter built this sturdy wooden table." },
+            { word: "FISHERMEN", meaning: "ชาวประมง (คำนาม)", sentence: "The fishermen returned to the harbor with fresh fish." },
+            { word: "FARMER", meaning: "ชาวนา (คำนาม)", sentence: "The hardworking farmer grows rice and vegetables." },
+            { word: "FEBRUARY", meaning: "เดือนกุมภาพันธ์ (คำนาม)", sentence: "Valentine's Day is celebrated in February." },
+            { word: "WEDNESDAY", meaning: "วันพุธ (คำนาม)", sentence: "We have science class every Wednesday morning." },
+            { word: "AWAKE", meaning: "ตื่น (คำกริยา/คุณศัพท์)", sentence: "I was wide awake before the alarm clock rang." },
+            { word: "TROUSER", meaning: "กางเกง (คำนาม)", sentence: "He bought a new pair of dark blue trouser pants." },
+            { word: "SHORTS", meaning: "กางเกงขาสั้น, สั้น (คำนาม)", sentence: "People usually wear cotton shorts in hot weather." },
+            { word: "BELT", meaning: "เข็มขัด, แถว, แนว (คำนาม)", sentence: "Fasten your seat belt before the car starts moving." },
+            { word: "SHOES", meaning: "รองเท้า (คำนาม)", sentence: "Please take off your muddy shoes outside the door." }
+        ];
+
+        // จัดกลุ่มคำศัพท์ตามจำนวนตัวอักษรอัตโนมัติ (All = รวมทุกคำ, Easy = 3-5 ตัว, Medium = 6-8 ตัว, Hard = 9+ ตัว)
+        const WORD_BANK = {
+            all: CUSTOM_WORDS,
+            easy: CUSTOM_WORDS.filter(w => w.word.length <= 5),
+            medium: CUSTOM_WORDS.filter(w => w.word.length >= 6 && w.word.length <= 8),
+            hard: CUSTOM_WORDS.filter(w => w.word.length >= 9)
+        };
+
+        /**
+         * 2. ตัวแปรสถานะของเกม (GAME STATE)
+         */
+        let gameState = {
+            mode: 'practice',       // 'practice' | 'competition'
+            difficulty: 'all',      // 'all' | 'easy' | 'medium' | 'hard'
+            sfxEnabled: true,
+            questions: [],
+            currentIndex: 0,
+            currentInput: '',
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            lives: 3,
+            timer: 30,
+            timerInterval: null,
+            autoNextTimeout: null,
+            isAnswered: false,
+            history: [],            // เก็บประวัติการตอบแต่ละข้อ
+            selectedVoice: null,
+            usedWordsByDiff: {      // เก็บคำศัพท์ที่สุ่มไปแล้วในแต่ละระดับ เพื่อไม่ให้ซ้ำกันในรอบถัดไป
+                all: new Set(),
+                easy: new Set(),
+                medium: new Set(),
+                hard: new Set()
+            }
+        };
+
+        const QUESTIONS_PER_ROUND = 10;
+
+        /**
+         * 3. ระบบเสียงสังเคราะห์ (WEB AUDIO API SOUND EFFECTS)
+         * สร้างเสียงเอฟเฟกต์น่ารักๆ โดยไม่ต้องโหลดไฟล์ MP3 ภายนอก
+         */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type, duration, delay = 0, vol = 0.15) {
+            if (!gameState.sfxEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        function sfxKeyTap() {
+            playTone(520, 'sine', 0.08, 0, 0.1);
+        }
+
+        function sfxBackspace() {
+            playTone(300, 'triangle', 0.09, 0, 0.1);
+        }
+
+        function sfxCorrect() {
+            // เสียงกระดิ่ง Ting-Ting! สดใส
+            playTone(587.33, 'sine', 0.15, 0, 0.2);     // D5
+            playTone(880.00, 'sine', 0.35, 0.12, 0.2);  // A5
+        }
+
+        function sfxWrong() {
+            // เสียงแจ้งเตือนนุ่มๆ เมื่อตอบผิด
+            playTone(250, 'sawtooth', 0.2, 0, 0.12);
+            playTone(190, 'sawtooth', 0.3, 0.15, 0.12);
+        }
+
+        function sfxWin() {
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+            notes.forEach((n, idx) => playTone(n, 'triangle', 0.25, idx * 0.12, 0.18));
+        }
+
+        function toggleSoundEffects() {
+            gameState.sfxEnabled = !gameState.sfxEnabled;
+            const btn = document.getElementById('sfx-toggle-btn');
+            if (gameState.sfxEnabled) {
+                btn.innerHTML = `<i class="fa-solid fa-volume-high text-honey-deep"></i><span class="hidden sm:inline">เสียงเอฟเฟกต์: เปิด</span>`;
+                sfxKeyTap();
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-volume-xmark text-gray-400"></i><span class="hidden sm:inline">เสียงเอฟเฟกต์: ปิด</span>`;
+            }
+        }
+
+        /**
+         * 4. ระบบเสียง AI อ่านออกเสียง (TEXT-TO-SPEECH ENGINE)
+         */
+        let availableVoices = [];
+
+        function loadVoices() {
+            const allVoices = window.speechSynthesis.getVoices();
+            // กรองเฉพาะเสียงภาษาอังกฤษ
+            availableVoices = allVoices.filter(v => v.lang.startsWith('en'));
+            const selectEl = document.getElementById('voice-select');
+            
+            if (availableVoices.length === 0) {
+                selectEl.innerHTML = `<option value="">เสียงมาตรฐานของเบราว์เซอร์ (English)</option>`;
+                return;
+            }
+
+            selectEl.innerHTML = '';
+            // จัดลำดับให้เสียงที่ฟังเป็นธรรมชาติขึ้นก่อน (เช่น Google US/UK, Samantha, Daniel)
+            availableVoices.sort((a, b) => {
+                const aGood = a.name.includes('Google') || a.name.includes('Natural') || a.name.includes('Samantha');
+                const bGood = b.name.includes('Google') || b.name.includes('Natural') || b.name.includes('Samantha');
+                return bGood - aGood;
+            });
+
+            availableVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                selectEl.appendChild(option);
+            });
+
+            gameState.selectedVoice = availableVoices[0];
+            selectEl.onchange = (e) => {
+                gameState.selectedVoice = availableVoices[e.target.value] || null;
+            };
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speakText(text, rate = 1.0) {
+            if (!('speechSynthesis' in window)) {
+                showToast("เบราว์เซอร์ของคุณไม่รองรับระบบเสียงพูด AI");
+                return;
+            }
+
+            window.speechSynthesis.cancel(); // หยุดเสียงก่อนหน้า
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = rate;
+            utterance.pitch = 1.05; // ปรับโทนให้น่ารักสดใสขึ้นเล็กน้อย
+
+            if (gameState.selectedVoice) {
+                utterance.voice = gameState.selectedVoice;
+            }
+
+            const ring = document.getElementById('ai-speaking-ring');
+            utterance.onstart = () => {
+                if (ring) ring.classList.remove('hidden');
+            };
+            utterance.onend = () => {
+                if (ring) ring.classList.add('hidden');
+            };
+            utterance.onerror = () => {
+                if (ring) ring.classList.add('hidden');
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function testVoice() {
+            speakText("Hello! Welcome to the Spelling Bee competition. Good luck!", 1.0);
+        }
+
+        function speakCurrentWord(rate = 1.0) {
+            const currentObj = gameState.questions[gameState.currentIndex];
+            if (!currentObj) return;
+            speakText(currentObj.word.toLowerCase(), rate);
+        }
+
+        function speakDefinitionAndContext() {
+            const currentObj = gameState.questions[gameState.currentIndex];
+            if (!currentObj) return;
+
+            // แสดงกล่องข้อความความหมายและประโยคตัวอย่าง
+            const box = document.getElementById('context-box');
+            document.getElementById('hint-meaning').textContent = currentObj.meaning;
+
+            // ซ่อนคำศัพท์เฉลยในประโยคตัวอย่างโดยเปลี่ยนเป็นขีดเส้นใต้ (ไม่คำนึงถึงตัวพิมพ์เล็ก/ใหญ่)
+            const regex = new RegExp(`\\b${currentObj.word}\\b`, 'gi');
+            const maskedSentence = currentObj.sentence.replace(regex, '_______');
+            document.getElementById('hint-sentence').textContent = maskedSentence;
+
+            box.classList.remove('hidden');
+
+            // ให้อ่านประโยคตัวอย่างเป็นภาษาอังกฤษ (อ่านประโยคเต็มเพื่อให้ฟังบริบทได้ชัดเจน)
+            speakText(`The word is used in a sentence: ${currentObj.sentence}`, 0.95);
+        }
+
+        /**
+         * 5. การตั้งค่าหน้าแรก (START SCREEN SELECTION)
+         */
+        function selectMode(mode) {
+            gameState.mode = mode;
+            sfxKeyTap();
+
+            const btnPractice = document.getElementById('btn-mode-practice');
+            const btnComp = document.getElementById('btn-mode-competition');
+
+            if (mode === 'practice') {
+                btnPractice.className = "mode-card p-3 rounded-xl border-2 border-choco bg-honey-base text-choco font-bold text-center transition";
+                btnComp.className = "mode-card p-3 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition";
+            } else {
+                btnComp.className = "mode-card p-3 rounded-xl border-2 border-choco bg-honey-base text-choco font-bold text-center transition";
+                btnPractice.className = "mode-card p-3 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition";
+            }
+        }
+
+        function selectDifficulty(diff) {
+            gameState.difficulty = diff;
+            sfxKeyTap();
+
+            const levels = ['all', 'easy', 'medium', 'hard'];
+            const activeColors = {
+                all: 'bg-honey-base/70',
+                easy: 'bg-mint/30',
+                medium: 'bg-honey-base/60',
+                hard: 'bg-coral/25'
+            };
+
+            levels.forEach(lvl => {
+                const el = document.getElementById(`btn-diff-${lvl}`);
+                if (lvl === diff) {
+                    el.className = `diff-card p-2.5 rounded-xl border-2 border-choco ${activeColors[lvl]} text-choco font-bold text-center transition`;
+                } else {
+                    el.className = `diff-card p-2.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition`;
+                }
+            });
+        }
+
+        /**
+         * 6. ระบบการเล่นเกม (CORE GAMEPLAY LOOP)
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            // ใช้ Fisher-Yates Shuffle เพื่อสุ่มลำดับคำให้กระจายอย่างทั่วถึง
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getUniqueRandomQuestions(difficulty, count) {
+            const fullPool = WORD_BANK[difficulty];
+            const usedSet = gameState.usedWordsByDiff[difficulty];
+
+            // กรองเอาเฉพาะคำที่ยังไม่เคยถูกสุ่มเล่น
+            let availableWords = fullPool.filter(item => !usedSet.has(item.word));
+
+            // หากคำศัพท์ที่เหลือไม่พอสำหรับ 1 รอบ ให้รีเซ็ตประวัติและนำคำที่ยังไม่ได้เล่นขึ้นก่อน
+            if (availableWords.length < count) {
+                const remainingShuffled = shuffleArray(availableWords);
+                usedSet.clear();
+
+                const neededCount = count - remainingShuffled.length;
+                const remainingWordNames = new Set(remainingShuffled.map(w => w.word));
+                const restPool = shuffleArray(fullPool.filter(item => !remainingWordNames.has(item.word)));
+                const extraWords = restPool.slice(0, neededCount);
+
+                const selected = shuffleArray([...remainingShuffled, ...extraWords]);
+                selected.forEach(item => usedSet.add(item.word));
+                return selected;
+            }
+
+            // สุ่มลำดับจากคำที่ยังไม่เคยออกเลย
+            const selected = shuffleArray(availableWords).slice(0, count);
+            selected.forEach(item => usedSet.add(item.word));
+            return selected;
+        }
+
+        function startGame() {
+            sfxKeyTap();
+            // สุ่มคำศัพท์โดยไม่ให้ซ้ำคำเดิมและไม่ซ้ำลำดับเดิมในแต่ละรอบ
+            gameState.questions = getUniqueRandomQuestions(gameState.difficulty, QUESTIONS_PER_ROUND);
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.maxStreak = 0;
+            gameState.lives = 3;
+            gameState.history = [];
+
+            // อัปเดต UI ส่วนหัว
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-summary').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            document.getElementById('home-controls').classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+
+            // ตั้งค่าป้ายบอกโหมด
+            const modeLabel = gameState.mode === 'practice' ? 'Practice Mode' : 'Competition';
+            const diffNames = { all: 'All Words (59)', easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+            const diffLabel = diffNames[gameState.difficulty] || 'All';
+            document.getElementById('hud-mode').textContent = modeLabel;
+            document.getElementById('hud-level').textContent = `Level: ${diffLabel}`;
+
+            // แสดง/ซ่อน HUD เฉพาะโหมดแข่งขัน
+            if (gameState.mode === 'competition') {
+                document.getElementById('hud-lives-box').classList.remove('hidden');
+                document.getElementById('hud-timer-box').classList.remove('hidden');
+            } else {
+                document.getElementById('hud-lives-box').classList.add('hidden');
+                document.getElementById('hud-timer-box').classList.add('hidden');
+            }
+
+            updateHUD();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(gameState.timerInterval);
+            clearTimeout(gameState.autoNextTimeout);
+            gameState.currentInput = '';
+            gameState.isAnswered = false;
+
+            const currentObj = gameState.questions[gameState.currentIndex];
+
+            // อัปเดตเลขข้อ
+            document.getElementById('question-number').textContent = gameState.currentIndex + 1;
+            document.getElementById('question-total').textContent = `/ ${gameState.questions.length}`;
+
+            // แสดงจำนวนตัวอักษรเฉพาะโหมดฝึกซ้อม (โหมดแข่งขันซ่อนไว้เพื่อให้ท้าทายเหมือนแข่งจริง)
+            const hintEl = document.getElementById('word-length-hint');
+            if (gameState.mode === 'practice') {
+                hintEl.classList.remove('hidden');
+                hintEl.textContent = `จำนวน: ${currentObj.word.length} ตัวอักษร`;
+            } else {
+                hintEl.classList.add('hidden');
+            }
+
+            // รีเซ็ตหน้าตาน้องผึ้งและกล่องข้อความ
+            setBeeMood('normal');
+            document.getElementById('context-box').classList.add('hidden');
+            document.getElementById('feedback-banner').classList.add('hidden');
+            
+            document.getElementById('btn-submit').classList.remove('hidden');
+            document.getElementById('btn-clear').classList.remove('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+
+            renderLetterSlots();
+
+            // ตั้งเวลาถอยหลังสำหรับโหมดแข่งขัน
+            if (gameState.mode === 'competition') {
+                gameState.timer = 30;
+                document.getElementById('hud-timer').textContent = gameState.timer;
+                document.getElementById('hud-timer-box').classList.remove('bg-coral');
+                document.getElementById('hud-timer-box').classList.add('bg-choco');
+
+                gameState.timerInterval = setInterval(() => {
+                    gameState.timer--;
+                    document.getElementById('hud-timer').textContent = gameState.timer;
+
+                    if (gameState.timer <= 10) {
+                        document.getElementById('hud-timer-box').classList.remove('bg-choco');
+                        document.getElementById('hud-timer-box').classList.add('bg-coral');
+                    }
+
+                    if (gameState.timer <= 0) {
+                        clearInterval(gameState.timerInterval);
+                        handleTimeOut();
+                    }
+                }, 1000);
+            }
+
+            // สั่งให้น้องผึ้ง AI พูดคำศัพท์อัตโนมัติหลังจากโหลดข้อเล็กน้อย
+            setTimeout(() => {
+                speakCurrentWord(1.0);
+            }, 400);
+        }
+
+        function renderLetterSlots() {
+            const container = document.getElementById('letter-slots-container');
+            container.innerHTML = '';
+
+            const currentObj = gameState.questions[gameState.currentIndex];
+            const targetLen = currentObj.word.length;
+            const inputChars = gameState.currentInput.split('');
+
+            if (gameState.mode === 'practice') {
+                // โหมดฝึกซ้อม: แสดงกรอบสี่เหลี่ยมตามจำนวนตัวอักษรที่แท้จริง
+                for (let i = 0; i < targetLen; i++) {
+                    const char = inputChars[i] || '';
+                    const isCurrentCursor = (i === inputChars.length && !gameState.isAnswered);
+                    const slot = document.createElement('div');
+                    slot.className = `letter-box w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-b-4 border-2 flex items-center justify-center font-display font-bold text-2xl sm:text-3xl ${
+                        char 
+                        ? 'bg-honey-base/40 border-choco text-choco letter-pop' 
+                        : isCurrentCursor 
+                            ? 'bg-white border-honey-deep animate-pulse' 
+                            : 'bg-gray-50 border-gray-300 text-gray-400'
+                    }`;
+                    slot.textContent = char;
+                    container.appendChild(slot);
+                }
+            } else {
+                // โหมดแข่งขันจริง: แสดงตัวอักษรที่พิมพ์ออกมาเรื่อยๆ โดยไม่บอกจำนวนตัวอักษรล่วงหน้า
+                if (inputChars.length === 0) {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'px-6 py-3 rounded-2xl border-2 border-dashed border-gray-300 text-gray-400 font-medium text-sm sm:text-base';
+                    placeholder.textContent = 'ฟังเสียงแล้วพิมพ์สะกดคำเลย...';
+                    container.appendChild(placeholder);
+                } else {
+                    inputChars.forEach((char) => {
+                        const slot = document.createElement('div');
+                        slot.className = 'letter-box letter-pop w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-b-4 border-2 bg-honey-base/40 border-choco text-choco flex items-center justify-center font-display font-bold text-2xl sm:text-3xl';
+                        slot.textContent = char;
+                        container.appendChild(slot);
+                    });
+                }
+            }
+        }
+
+        function handleLetterInput(letter) {
+            if (gameState.isAnswered) return;
+
+            const currentObj = gameState.questions[gameState.currentIndex];
+            // จำกัดความยาวสูงสุด
+            const maxLen = gameState.mode === 'practice' ? currentObj.word.length : 20;
+
+            if (gameState.currentInput.length < maxLen) {
+                gameState.currentInput += letter.toUpperCase();
+                sfxKeyTap();
+                renderLetterSlots();
+            }
+        }
+
+        function handleBackspace() {
+            if (gameState.isAnswered || gameState.currentInput.length === 0) return;
+            gameState.currentInput = gameState.currentInput.slice(0, -1);
+            sfxBackspace();
+            renderLetterSlots();
+        }
+
+        function clearInput() {
+            if (gameState.isAnswered) return;
+            gameState.currentInput = '';
+            sfxBackspace();
+            renderLetterSlots();
+        }
+
+        function checkSpelling() {
+            if (gameState.isAnswered) return;
+            if (gameState.currentInput.trim() === '') {
+                speakCurrentWord(1.0); // ถ้ายังไม่ได้พิมพ์อะไรแล้วกดส่ง ให้ทวนคำศัพท์อีกครั้ง
+                return;
+            }
+
+            clearInterval(gameState.timerInterval);
+            gameState.isAnswered = true;
+
+            const currentObj = gameState.questions[gameState.currentIndex];
+            const userWord = gameState.currentInput.toUpperCase().trim();
+            const correctWord = currentObj.word.toUpperCase();
+            const isCorrect = (userWord === correctWord);
+
+            const banner = document.getElementById('feedback-banner');
+            banner.classList.remove('hidden', 'bg-green-100', 'border-mint', 'text-emerald-800', 'bg-red-100', 'border-coral', 'text-red-800');
+
+            if (isCorrect) {
+                // ตอบถูก!
+                sfxCorrect();
+                setBeeMood('happy');
+
+                // คำนวณคะแนน (โหมดแข่งขันได้โบนัสจากเวลาที่เหลือ)
+                const wordLen = currentObj.word.length;
+                const basePoints = wordLen <= 5 ? 100 : wordLen <= 8 ? 150 : 200;
+                const timeBonus = gameState.mode === 'competition' ? gameState.timer * 2 : 0;
+                const streakBonus = gameState.streak * 20;
+                const totalEarned = basePoints + timeBonus + streakBonus;
+
+                gameState.score += totalEarned;
+                gameState.streak++;
+                if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+
+                banner.classList.add('bg-green-100', 'border-mint', 'text-emerald-800');
+                banner.innerHTML = `
+                    <div class="text-lg">🎉 ถูกต้อง! <span class="font-display tracking-wider underline">${correctWord}</span> (+${totalEarned} คะแนน)</div>
+                    <div class="text-xs font-normal mt-0.5">แปลว่า: ${currentObj.meaning}</div>
+                `;
+
+                // เปลี่ยนสีช่องตัวอักษรเป็นสีเขียว
+                highlightSlots(true);
+            } else {
+                // ตอบผิด!
+                sfxWrong();
+                setBeeMood('sad');
+                gameState.streak = 0;
+
+                if (gameState.mode === 'competition') {
+                    gameState.lives--;
+                }
+
+                banner.classList.add('bg-red-100', 'border-coral', 'text-red-800');
+                banner.innerHTML = `
+                    <div class="text-base sm:text-lg">❌ เสียใจด้วย! คำที่ถูกต้องคือ <span class="font-display tracking-wider underline font-bold">${correctWord}</span></div>
+                    <div class="text-xs font-normal mt-0.5">คุณสะกดว่า: "${userWord}" • แปลว่า: ${currentObj.meaning}</div>
+                `;
+
+                highlightSlots(false);
+            }
+
+            // บันทึกประวัติ
+            gameState.history.push({
+                word: correctWord,
+                userWord: userWord,
+                meaning: currentObj.meaning,
+                isCorrect: isCorrect
+            });
+
+            updateHUD();
+
+            // ซ่อนปุ่มส่ง โชว์ปุ่มข้อถัดไป (กรณีตอบผิดให้กดอ่านเฉลยก่อน แต่ถ้าตอบถูกจะไปข้อถัดไปอัตโนมัติ)
+            document.getElementById('btn-submit').classList.add('hidden');
+            document.getElementById('btn-clear').classList.add('hidden');
+            const btnNext = document.getElementById('btn-next');
+
+            if (isCorrect) {
+                btnNext.classList.add('hidden');
+                // เลื่อนไปคำศัพท์ถัดไปโดยอัตโนมัติหลังจากแสดงผลถูก 1.2 วินาที
+                gameState.autoNextTimeout = setTimeout(() => {
+                    nextQuestion();
+                }, 1200);
+            } else {
+                btnNext.classList.remove('hidden');
+                // เช็คว่าหัวใจหมดหรือยัง (ในโหมดแข่งขัน) หรือเป็นข้อสุดท้าย
+                if (gameState.mode === 'competition' && gameState.lives <= 0) {
+                    btnNext.innerHTML = `<span>ดูสรุปผลการแข่งขัน</span> <i class="fa-solid fa-flag-checkered ml-1.5"></i>`;
+                } else if (gameState.currentIndex >= gameState.questions.length - 1) {
+                    btnNext.innerHTML = `<span>ดูสรุปผลคะแนน</span> <i class="fa-solid fa-trophy ml-1.5"></i>`;
+                } else {
+                    btnNext.innerHTML = `<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right ml-1.5"></i>`;
+                }
+            }
+        }
+
+        function handleTimeOut() {
+            if (gameState.isAnswered) return;
+            gameState.isAnswered = true;
+            sfxWrong();
+            setBeeMood('sad');
+            gameState.streak = 0;
+            gameState.lives--;
+
+            const currentObj = gameState.questions[gameState.currentIndex];
+            const banner = document.getElementById('feedback-banner');
+            banner.classList.remove('hidden', 'bg-green-100', 'border-mint', 'text-emerald-800');
+            banner.classList.add('bg-red-100', 'border-coral', 'text-red-800');
+            banner.innerHTML = `
+                <div class="text-base sm:text-lg">⏰ หมดเวลา! คำที่ถูกต้องคือ <span class="font-display tracking-wider underline font-bold">${currentObj.word}</span></div>
+                <div class="text-xs font-normal mt-0.5">แปลว่า: ${currentObj.meaning}</div>
+            `;
+
+            gameState.history.push({
+                word: currentObj.word,
+                userWord: '(หมดเวลา)',
+                meaning: currentObj.meaning,
+                isCorrect: false
+            });
+
+            updateHUD();
+
+            document.getElementById('btn-submit').classList.add('hidden');
+            document.getElementById('btn-clear').classList.add('hidden');
+            const btnNext = document.getElementById('btn-next');
+            btnNext.classList.remove('hidden');
+            btnNext.innerHTML = gameState.lives <= 0 
+                ? `<span>ดูสรุปผลการแข่งขัน</span> <i class="fa-solid fa-flag-checkered ml-1.5"></i>` 
+                : `<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right ml-1.5"></i>`;
+        }
+
+        function highlightSlots(isCorrect) {
+            const slots = document.getElementById('letter-slots-container').children;
+            for (let slot of slots) {
+                if (isCorrect) {
+                    slot.classList.remove('bg-honey-base/40', 'border-choco');
+                    slot.classList.add('bg-mint/30', 'border-emerald-600', 'text-emerald-900');
+                } else {
+                    slot.classList.remove('bg-honey-base/40', 'border-choco');
+                    slot.classList.add('bg-coral/20', 'border-coral', 'text-red-900');
+                }
+            }
+        }
+
+        function nextQuestion() {
+            clearTimeout(gameState.autoNextTimeout);
+            sfxKeyTap();
+            if ((gameState.mode === 'competition' && gameState.lives <= 0) || gameState.currentIndex >= gameState.questions.length - 1) {
+                showSummary();
+                return;
+            }
+
+            gameState.currentIndex++;
+            loadQuestion();
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = gameState.score;
+            
+            const streakBox = document.getElementById('hud-streak-box');
+            if (gameState.streak >= 2) {
+                streakBox.classList.remove('hidden');
+                document.getElementById('hud-streak').textContent = `${gameState.streak}x`;
+            } else {
+                streakBox.classList.add('hidden');
+            }
+
+            if (gameState.mode === 'competition') {
+                const hearts = '❤️'.repeat(Math.max(0, gameState.lives)) + '🖤'.repeat(Math.max(0, 3 - gameState.lives));
+                document.getElementById('hud-lives').textContent = hearts;
+            }
+        }
+
+        function setBeeMood(mood) {
+            const mascot = document.getElementById('bee-mascot');
+            const normal = document.getElementById('bee-face-normal');
+            const happy = document.getElementById('bee-face-happy');
+            const sad = document.getElementById('bee-face-sad');
+
+            mascot.classList.remove('bee-float', 'bee-joy', 'bee-sad');
+            normal.classList.add('hidden');
+            happy.classList.add('hidden');
+            sad.classList.add('hidden');
+
+            if (mood === 'happy') {
+                mascot.classList.add('bee-joy');
+                happy.classList.remove('hidden');
+            } else if (mood === 'sad') {
+                mascot.classList.add('bee-sad');
+                sad.classList.remove('hidden');
+            } else {
+                mascot.classList.add('bee-float');
+                normal.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * 7. หน้าสรุปผลคะแนน (SUMMARY SCREEN)
+         */
+        function showSummary() {
+            clearInterval(gameState.timerInterval);
+            sfxWin();
+
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('game-hud').classList.add('hidden');
+            document.getElementById('screen-summary').classList.remove('hidden');
+            document.getElementById('home-controls').classList.remove('hidden');
+
+            const correctCount = gameState.history.filter(h => h.isCorrect).length;
+            const totalPlayed = gameState.history.length;
+
+            document.getElementById('sum-score').textContent = gameState.score;
+            document.getElementById('sum-correct').textContent = `${correctCount}/${totalPlayed}`;
+            document.getElementById('sum-streak').textContent = gameState.maxStreak;
+
+            // ปรับข้อความตามผลงาน
+            const trophyEl = document.getElementById('summary-trophy');
+            const titleEl = document.getElementById('summary-title');
+            if (correctCount === QUESTIONS_PER_ROUND) {
+                trophyEl.textContent = '👑';
+                titleEl.textContent = 'ไร้เทียมทาน! Spelling Bee Master!';
+            } else if (correctCount >= 7) {
+                trophyEl.textContent = '🏆';
+                titleEl.textContent = 'ยอดเยี่ยมมาก! เก่งสุดๆ ไปเลย';
+            } else if (correctCount >= 4) {
+                trophyEl.textContent = '🍯';
+                titleEl.textContent = 'ทำได้ดี! ฝึกฝนอีกนิดเก่งแน่นอน';
+            } else {
+                trophyEl.textContent = '🐝';
+                titleEl.textContent = 'พยายามได้ดีมาก! ลองใหม่อีกครั้งนะ';
+            }
+
+            // สร้างรายการทบทวนคำศัพท์
+            const listContainer = document.getElementById('summary-word-list');
+            listContainer.innerHTML = '';
+
+            gameState.history.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-3 rounded-xl border ${
+                    item.isCorrect ? 'bg-green-50/70 border-mint/60' : 'bg-red-50/70 border-coral/60'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">${item.isCorrect ? '✅' : '❌'}</span>
+                        <div>
+                            <div class="font-display font-bold text-choco tracking-wide">
+                                ${index + 1}. ${item.word}
+                                ${!item.isCorrect ? `<span class="text-xs font-sans font-normal text-red-600 ml-1">(ตอบ: ${item.userWord})</span>` : ''}
+                            </div>
+                            <div class="text-xs text-choco/70">${item.meaning}</div>
+                        </div>
+                    </div>
+                    <button onclick="speakText('${item.word.toLowerCase()}', 1.0)" class="w-8 h-8 rounded-full bg-white border border-gray-300 hover:bg-honey-base text-choco flex items-center justify-center transition" title="ฟังเสียงคำนี้">
+                        <i class="fa-solid fa-volume-high text-xs"></i>
+                    </button>
+                `;
+                listContainer.appendChild(row);
+            });
+        }
+
+        /**
+         * 8. การควบคุมคีย์บอร์ดจริงและ Modal (KEYBOARD & MODALS)
+         */
+        document.addEventListener('keydown', (e) => {
+            // ทำงานเฉพาะตอนอยู่หน้าเล่นเกม
+            if (document.getElementById('screen-game').classList.contains('hidden')) return;
+
+            // ป้องกันการกดปุ่มเมื่อเปิด Modal อยู่
+            if (!document.getElementById('confirm-home-modal').classList.contains('hidden')) return;
+
+            const key = e.key.toUpperCase();
+
+            if (/^[A-Z]$/.test(key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                handleLetterInput(key);
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                handleBackspace();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (gameState.isAnswered) {
+                    nextQuestion();
+                } else {
+                    checkSpelling();
+                }
+            }
+        });
+
+        function openModal(id) {
+            sfxKeyTap();
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            sfxKeyTap();
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function confirmReturnHome() {
+            if (document.getElementById('screen-game').classList.contains('hidden')) {
+                returnToHome();
+            } else {
+                openModal('confirm-home-modal');
+            }
+        }
+
+        function returnToHome() {
+            clearInterval(gameState.timerInterval);
+            clearTimeout(gameState.autoNextTimeout);
+            window.speechSynthesis.cancel();
+            closeModal('confirm-home-modal');
+
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-summary').classList.add('hidden');
+            document.getElementById('game-hud').classList.add('hidden');
+
+            document.getElementById('screen-start').classList.remove('hidden');
+            document.getElementById('home-controls').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
