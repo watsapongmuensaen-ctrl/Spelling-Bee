@@ -37,13 +37,131 @@
 
     <style>
         body {
-            background-color: #FFFDF7;
-            background-image: radial-gradient(#FFD166 1.5px, transparent 1.5px), radial-gradient(#FFD166 1.5px, #FFFDF7 1.5px);
-            background-size: 40px 40px;
-            background-position: 0 0, 20px 20px;
+            background: linear-gradient(160deg, #FFF8E7 0%, #FFEBC1 45%, #FFDCA8 100%);
             color: #4A3B32;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* ================= 3D CLAYMORPHISM SCENE & DECORATIONS ================= */
+        .bg-3d-stage {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* ก้อนเมฆ 3D นุ่มนวล */
+        .cloud-3d {
+            position: absolute;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F3F6FA 100%);
+            border-radius: 999px;
+            box-shadow:
+                inset -6px -8px 14px rgba(180, 198, 224, 0.45),
+                inset 6px 6px 12px #FFFFFF,
+                0 16px 28px rgba(164, 120, 62, 0.12);
+        }
+        .cloud-3d::before,
+        .cloud-3d::after {
+            content: '';
+            position: absolute;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F3F6FA 100%);
+            border-radius: 50%;
+            box-shadow: inset 4px 4px 8px #FFFFFF;
+        }
+        .cloud-3d::before {
+            width: 55%;
+            height: 140%;
+            top: -60%;
+            left: 16%;
+        }
+        .cloud-3d::after {
+            width: 42%;
+            height: 110%;
+            top: -40%;
+            right: 16%;
+        }
+
+        /* รวงผึ้งหกเหลี่ยม 3D นูนเด้ง */
+        .hex-3d {
+            position: absolute;
+            clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+            background: linear-gradient(135deg, #FFE28A 0%, #FFB703 60%, #FB8500 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 12px 14px rgba(184, 107, 17, 0.22));
+        }
+        .hex-3d::after {
+            content: '';
+            width: 76%;
+            height: 76%;
+            clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+            background: linear-gradient(145deg, #E88D14 0%, #FFD166 100%);
+        }
+
+        /* หยดน้ำผึ้ง 3D แวววาว */
+        .honey-orb-3d {
+            position: absolute;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background: radial-gradient(circle at 30% 28%, #FFF7CC 0%, #FFD166 32%, #F4A261 78%, #D96B27 100%);
+            box-shadow:
+                inset -5px -7px 12px rgba(180, 75, 12, 0.35),
+                inset 4px 5px 10px rgba(255, 255, 255, 0.85),
+                0 14px 24px rgba(217, 107, 39, 0.22);
+        }
+
+        /* เนินหญ้า 3D ด้านล่างหน้าจอ */
+        .hill-3d-back {
+            position: absolute;
+            bottom: -75px;
+            left: -10%;
+            width: 68%;
+            height: 180px;
+            border-radius: 50% 50% 0 0;
+            background: linear-gradient(180deg, #B7E4C7 0%, #74C69D 100%);
+            box-shadow: inset 0 10px 18px rgba(255, 255, 255, 0.65);
+        }
+        .hill-3d-front {
+            position: absolute;
+            bottom: -85px;
+            right: -12%;
+            width: 75%;
+            height: 195px;
+            border-radius: 50% 50% 0 0;
+            background: linear-gradient(180deg, #95D5B2 0%, #52B788 100%);
+            box-shadow:
+                inset 0 12px 20px rgba(255, 255, 255, 0.6),
+                0 -8px 20px rgba(64, 145, 108, 0.15);
+        }
+
+        /* แอนิเมชันลอยตัว 3D นุ่มๆ */
+        @keyframes driftSlow {
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            50% { transform: translateY(-16px) translateX(10px) rotate(4deg); }
+        }
+        @keyframes driftReverse {
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            50% { transform: translateY(-14px) translateX(-12px) rotate(-5deg); }
+        }
+        @keyframes cloudMove {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(22px); }
+        }
+
+        .anim-drift-slow { animation: driftSlow 6s ease-in-out infinite; }
+        .anim-drift-rev { animation: driftReverse 7.5s ease-in-out infinite; }
+        .anim-cloud { animation: cloudMove 10s ease-in-out infinite; }
+
+        /* กรอบการ์ดสไตล์ 3D Clay Card */
+        .clay-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF9 100%);
+            box-shadow:
+                0 12px 0 #4A3B32,
+                0 22px 38px rgba(74, 59, 50, 0.18),
+                inset 0 4px 8px rgba(255, 255, 255, 0.9);
         }
 
         /* อนิเมชันมาสคอตน้องผึ้ง */
@@ -118,7 +236,39 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body class="min-h-screen flex flex-col justify-between relative">
+
+    <!-- ================= 3D DECORATIVE BACKGROUND STAGE ================= -->
+    <div class="bg-3d-stage" aria-hidden="true">
+        <!-- ดวงอาทิตย์ 3D มุมขวาบน -->
+        <div class="honey-orb-3d anim-drift-slow hidden sm:block" style="width: 110px; height: 110px; top: 72px; right: 5%; opacity: 0.9;"></div>
+
+        <!-- ก้อนเมฆ 3D -->
+        <div class="cloud-3d anim-cloud" style="width: 130px; height: 42px; top: 11%; left: 5%;"></div>
+        <div class="cloud-3d anim-cloud hidden md:block" style="width: 165px; height: 50px; top: 18%; right: 14%; animation-delay: -3s;"></div>
+        <div class="cloud-3d anim-cloud" style="width: 105px; height: 34px; top: 48%; left: 2%; opacity: 0.85; animation-delay: -5s;"></div>
+
+        <!-- รวงผึ้งหกเหลี่ยม 3D ลอยประดับ -->
+        <div class="hex-3d anim-drift-slow" style="width: 84px; height: 74px; top: 24%; left: 7%; transform: rotate(-12deg);"></div>
+        <div class="hex-3d anim-drift-rev hidden sm:flex" style="width: 64px; height: 56px; top: 33%; left: 12%; transform: rotate(15deg); opacity: 0.85;"></div>
+        <div class="hex-3d anim-drift-rev" style="width: 92px; height: 80px; top: 58%; right: 6%; transform: rotate(10deg);"></div>
+        <div class="hex-3d anim-drift-slow hidden lg:flex" style="width: 58px; height: 50px; top: 49%; right: 12%; transform: rotate(-18deg); opacity: 0.85;"></div>
+
+        <!-- หยดน้ำผึ้ง 3D ลอยน่ารักๆ -->
+        <div class="honey-orb-3d anim-drift-rev" style="width: 44px; height: 48px; top: 66%; left: 8%;"></div>
+        <div class="honey-orb-3d anim-drift-slow hidden sm:block" style="width: 34px; height: 38px; top: 16%; left: 24%;"></div>
+        <div class="honey-orb-3d anim-drift-slow" style="width: 48px; height: 52px; top: 36%; right: 7%;"></div>
+
+        <!-- ดอกไม้ 3D & ผึ้งน้อยบนฉากหลัง -->
+        <div class="anim-drift-slow hidden sm:block text-4xl drop-shadow-md" style="position: absolute; bottom: 72px; left: 9%;">🌼</div>
+        <div class="anim-drift-rev hidden md:block text-3xl drop-shadow-md" style="position: absolute; bottom: 88px; left: 16%;">🌸</div>
+        <div class="anim-drift-slow hidden sm:block text-4xl drop-shadow-md" style="position: absolute; bottom: 78px; right: 11%;">🌻</div>
+        <div class="anim-drift-rev hidden lg:block text-3xl drop-shadow-md" style="position: absolute; top: 28%; right: 16%;">🐝</div>
+
+        <!-- เนินหญ้า 3D ด้านล่าง -->
+        <div class="hill-3d-back"></div>
+        <div class="hill-3d-front"></div>
+    </div>
 
     <!-- ================= HEADER / NAVBAR ================= -->
     <header class="w-full bg-white/90 backdrop-blur-md border-b-4 border-honey-base sticky top-0 z-40 shadow-sm">
@@ -188,10 +338,10 @@
     </header>
 
     <!-- ================= MAIN CONTENT ================= -->
-    <main class="flex-grow flex items-center justify-center p-4">
+    <main class="flex-grow flex items-center justify-center p-4 relative z-10">
 
         <!-- 1. หน้าแรก (START SCREEN) -->
-        <section id="screen-start" class="w-full max-w-3xl bg-white rounded-3xl border-4 border-choco shadow-xl p-6 sm:p-10 text-center relative overflow-hidden">
+        <section id="screen-start" class="w-full max-w-3xl clay-card rounded-3xl border-4 border-choco p-6 sm:p-10 text-center relative overflow-hidden">
             <!-- ตกแต่งมุม -->
             <div class="absolute -top-6 -left-6 w-24 h-24 bg-honey-base/30 rounded-full"></div>
             <div class="absolute -bottom-8 -right-8 w-32 h-32 bg-honey-dark/20 rounded-full"></div>
@@ -237,51 +387,22 @@
             </p>
 
             <!-- การตั้งค่าก่อนเริ่มเกม -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left mb-6">
+            <div class="max-w-xl mx-auto text-left mb-6">
                 <!-- เลือกโหมดการเล่น -->
-                <div class="bg-honey-light p-4 rounded-2xl border-2 border-honey-base">
-                    <label class="block font-bold text-choco mb-2 text-sm">
-                        <i class="fa-solid fa-gamepad text-honey-deep mr-1"></i> 1. เลือกโหมดการเล่น
+                <div class="bg-honey-light p-4 sm:p-5 rounded-2xl border-2 border-honey-base">
+                    <label class="block font-bold text-choco mb-3 text-sm sm:text-base text-center">
+                        <i class="fa-solid fa-gamepad text-honey-deep mr-1"></i> เลือกโหมดการเล่น (คลังคำศัพท์ทั้งหมด 59 คำ เรียง A-Z)
                     </label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="selectMode('practice')" id="btn-mode-practice" class="mode-card p-3 rounded-xl border-2 border-choco bg-honey-base text-choco font-bold text-center transition">
-                            <div class="text-xl mb-1">🌱</div>
-                            <div class="text-sm">ฝึกซ้อม</div>
-                            <div class="text-[11px] font-normal opacity-80">เห็นช่องคำ • ไม่จับเวลา</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" onclick="selectMode('practice')" id="btn-mode-practice" class="mode-card p-3.5 rounded-xl border-2 border-choco bg-honey-base text-choco font-bold text-center transition">
+                            <div class="text-2xl mb-1">🌱</div>
+                            <div class="text-sm sm:text-base">ฝึกซ้อม</div>
+                            <div class="text-[11px] sm:text-xs font-normal opacity-80">เห็นช่องคำ • ไม่จับเวลา</div>
                         </button>
-                        <button type="button" onclick="selectMode('competition')" id="btn-mode-competition" class="mode-card p-3 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
-                            <div class="text-xl mb-1">🏆</div>
-                            <div class="text-sm">แข่งขันจริง</div>
-                            <div class="text-[11px] font-normal opacity-80">ซ่อนช่อง • จับเวลา 30 วิ</div>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- เลือกระดับความยาก -->
-                <div class="bg-honey-light p-4 rounded-2xl border-2 border-honey-base">
-                    <label class="block font-bold text-choco mb-2 text-sm">
-                        <i class="fa-solid fa-layer-group text-honey-deep mr-1"></i> 2. เลือกระดับคำศัพท์
-                    </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <button type="button" onclick="selectDifficulty('all')" id="btn-diff-all" class="diff-card p-2.5 rounded-xl border-2 border-choco bg-honey-base/70 text-choco font-bold text-center transition">
-                            <div class="text-lg">🌟</div>
-                            <div class="text-xs sm:text-sm">ทั้งหมด</div>
-                            <div class="text-[10px] font-normal">รวมทุกคำ (59 คำ)</div>
-                        </button>
-                        <button type="button" onclick="selectDifficulty('easy')" id="btn-diff-easy" class="diff-card p-2.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
-                            <div class="text-lg">🍯</div>
-                            <div class="text-xs sm:text-sm">ง่าย</div>
-                            <div class="text-[10px] font-normal">3-5 ตัวอักษร</div>
-                        </button>
-                        <button type="button" onclick="selectDifficulty('medium')" id="btn-diff-medium" class="diff-card p-2.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
-                            <div class="text-lg">🐝</div>
-                            <div class="text-xs sm:text-sm">ปานกลาง</div>
-                            <div class="text-[10px] font-normal">6-8 ตัวอักษร</div>
-                        </button>
-                        <button type="button" onclick="selectDifficulty('hard')" id="btn-diff-hard" class="diff-card p-2.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
-                            <div class="text-lg">👑</div>
-                            <div class="text-xs sm:text-sm">ยาก</div>
-                            <div class="text-[10px] font-normal">9+ ตัวอักษร</div>
+                        <button type="button" onclick="selectMode('competition')" id="btn-mode-competition" class="mode-card p-3.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition">
+                            <div class="text-2xl mb-1">🏆</div>
+                            <div class="text-sm sm:text-base">แข่งขันจริง</div>
+                            <div class="text-[11px] sm:text-xs font-normal opacity-80">ซ่อนช่อง • จับเวลา 30 วิ</div>
                         </button>
                     </div>
                 </div>
@@ -301,17 +422,23 @@
             </div>
 
             <!-- ปุ่มเริ่มเกม -->
-            <button onclick="startGame()" class="btn-3d w-full sm:w-auto px-10 py-4 bg-honey-deep hover:bg-[#d95f42] text-white font-display font-bold text-xl rounded-2xl border-2 border-choco flex items-center justify-center gap-3 mx-auto">
-                <i class="fa-solid fa-play"></i>
-                <span>เริ่มการแข่งขันเลย!</span>
-            </button>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button type="button" onclick="openWordListModal()" class="btn-3d w-full sm:w-auto px-6 py-4 bg-honey-light hover:bg-honey-base text-choco font-display font-bold text-lg rounded-2xl border-2 border-choco flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-book-open text-honey-deep"></i>
+                    <span>ดูคลังคำศัพท์ (<span id="start-word-count">59</span> คำ)</span>
+                </button>
+                <button onclick="startGame()" class="btn-3d w-full sm:w-auto px-10 py-4 bg-honey-deep hover:bg-[#d95f42] text-white font-display font-bold text-xl rounded-2xl border-2 border-choco flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-play"></i>
+                    <span>เริ่มการแข่งขันเลย!</span>
+                </button>
+            </div>
         </section>
 
         <!-- 2. หน้าเล่นเกม (GAMEPLAY SCREEN) -->
         <section id="screen-game" class="hidden w-full max-w-4xl flex flex-col items-center gap-4 sm:gap-6">
             
             <!-- กล่องควบคุมหลัก -->
-            <div class="w-full bg-white rounded-3xl border-4 border-choco shadow-xl p-5 sm:p-8 relative">
+            <div class="w-full clay-card rounded-3xl border-4 border-choco p-5 sm:p-8 relative">
                 
                 <!-- หมายเลขข้อ -->
                 <div class="flex justify-between items-center mb-2">
@@ -424,7 +551,7 @@
             </div>
 
             <!-- แป้นพิมพ์บนหน้าจอ (ON-SCREEN QWERTY KEYBOARD) -->
-            <div id="onscreen-keyboard" class="w-full max-w-3xl bg-white/95 p-2.5 sm:p-4 rounded-3xl border-4 border-choco shadow-lg">
+            <div id="onscreen-keyboard" class="w-full max-w-3xl clay-card p-2.5 sm:p-4 rounded-3xl border-4 border-choco">
                 <!-- แถวที่ 1: Q - P -->
                 <div class="flex justify-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2">
                     <button onclick="handleLetterInput('Q')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">Q</button>
@@ -467,7 +594,7 @@
         </section>
 
         <!-- 3. หน้าสรุปผลคะแนน (SUMMARY SCREEN) -->
-        <section id="screen-summary" class="hidden w-full max-w-2xl bg-white rounded-3xl border-4 border-choco shadow-xl p-6 sm:p-10 text-center">
+        <section id="screen-summary" class="hidden w-full max-w-2xl clay-card rounded-3xl border-4 border-choco p-6 sm:p-10 text-center">
             <div class="text-6xl mb-3" id="summary-trophy">🏆</div>
             <h2 class="font-display font-bold text-3xl text-choco mb-1" id="summary-title">ยอดเยี่ยมมาก!</h2>
             <p class="text-choco/70 text-sm mb-6" id="summary-subtitle">คุณผ่านการทดสอบ Spelling Bee เรียบร้อยแล้ว</p>
@@ -512,7 +639,7 @@
     </main>
 
     <!-- ================= FOOTER ================= -->
-    <footer class="w-full text-center py-3 text-xs text-choco/60">
+    <footer class="w-full text-center py-3 text-xs text-choco/80 font-medium relative z-10">
         🐝 Spelling Bee Interactive Web Game • รองรับทั้งคีย์บอร์ดและหน้าจอสัมผัส
     </footer>
 
@@ -567,80 +694,122 @@
         </div>
     </div>
 
+    <!-- Modal แสดงคลังคำศัพท์ทั้งหมดก่อนเริ่มแข่งขัน -->
+    <div id="wordlist-modal" class="hidden fixed inset-0 bg-choco/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl border-4 border-choco max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- ส่วนหัวของ Modal -->
+            <div class="p-4 sm:p-6 bg-honey-light border-b-2 border-honey-base flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-choco flex items-center gap-2">
+                        <span>📚</span> คลังคำศัพท์สำหรับฝึกซ้อมก่อนแข่ง (เรียงตาม A - Z)
+                    </h3>
+                    <p class="text-xs sm:text-sm text-choco/80 mt-0.5">
+                        รวมคำศัพท์ทั้งหมด <span id="modal-total-words" class="font-bold text-honey-deep">59</span> คำ (ไม่แบ่งระดับความยาก-ง่าย • กดปุ่มลำโพงเพื่อฟังเสียงอ่านได้)
+                    </p>
+                </div>
+                <button onclick="closeModal('wordlist-modal')" class="w-10 h-10 rounded-2xl bg-white border-2 border-choco hover:bg-gray-100 flex items-center justify-center text-choco font-bold shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- ช่องค้นหาใน Modal -->
+            <div class="p-3 sm:px-6 sm:py-3 bg-white border-b border-gray-200 flex flex-col sm:flex-row gap-2.5 items-center justify-between">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="wordlist-search" oninput="renderWordListModal()" placeholder="ค้นหาคำศัพท์ (A-Z), คำอ่าน หรือคำแปล..." class="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border-2 border-gray-200 focus:border-honey-deep rounded-xl focus:outline-none text-choco">
+                </div>
+            </div>
+
+            <!-- รายการตารางคำศัพท์ -->
+            <div id="wordlist-container" class="flex-grow overflow-y-auto p-3 sm:p-6 space-y-2.5 bg-honey-light/40">
+                <!-- รายการคำศัพท์จะถูกสร้างด้วย JS -->
+            </div>
+
+            <!-- ส่วนท้ายของ Modal -->
+            <div class="p-3 sm:p-4 bg-white border-t-2 border-gray-200 flex justify-end gap-3">
+                <button onclick="closeModal('wordlist-modal')" class="btn-3d px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-choco font-bold rounded-xl border-2 border-choco text-sm">
+                    ปิดหน้าต่าง
+                </button>
+                <button onclick="closeModal('wordlist-modal'); startGame();" class="btn-3d px-6 py-2.5 bg-honey-deep hover:bg-[#d95f42] text-white font-display font-bold rounded-xl border-2 border-choco text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-play"></i> พร้อมแล้ว เริ่มแข่งเลย!
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= JAVASCRIPT LOGIC ================= -->
     <script>
         /**
          * 1. คลังคำศัพท์ (CUSTOM WORD LIST FROM IMAGES)
-         * รวมคำศัพท์ทั้งหมด 59 คำจากตารางที่แนบมา พร้อมความหมาย ประเภทคำ และประโยคตัวอย่าง
+         * รวมคำศัพท์ทั้งหมด 59 คำจากตารางที่แนบมา พร้อมคำอ่านภาษาไทย ความหมาย และประโยคตัวอย่าง
          */
         const CUSTOM_WORDS = [
-            { word: "LIVE", meaning: "มีชีวิต, เป็นๆ (คุณศัพท์)", sentence: "The aquarium has many live sea creatures." },
-            { word: "DIE", meaning: "ตาย, สูญสิ้น (คำนาม/กริยา)", sentence: "Plants will die without water and sunlight." },
-            { word: "DEATH", meaning: "ความตาย, แน่นิ่ง (คำนาม)", sentence: "The brave hero was not afraid of death." },
-            { word: "BODY", meaning: "ร่างกาย, ลำตัว (คำนาม)", sentence: "Regular exercise keeps your body strong and healthy." },
-            { word: "SHAPE", meaning: "รูปร่าง, ทรวดทรง (คำนาม)", sentence: "A triangle is a shape with three straight sides." },
-            { word: "HAIR", meaning: "ผม, ขน (คำนาม)", sentence: "She brushed her long brown hair before school." },
-            { word: "HEAD", meaning: "หัว (คำนาม)", sentence: "Wear a helmet to protect your head when cycling." },
-            { word: "EYE", meaning: "ตา (คำนาม)", sentence: "The doctor checked my left eye during the exam." },
-            { word: "EYELASH", meaning: "ขนตา, แส้ (คำนาม)", sentence: "A tiny eyelash fell onto her cheek." },
-            { word: "BROW", meaning: "หน้าผาก (คำนาม)", sentence: "He wiped the sweat from his brow after running." },
-            { word: "EYEBROW", meaning: "ขนคิ้ว (คำนาม)", sentence: "She raised one eyebrow in surprise." },
-            { word: "BROWS", meaning: "คิ้ว (ทั้งสองข้าง) (คำนาม)", sentence: "He knitted his brows while thinking hard." },
-            { word: "NOSE", meaning: "จมูก (คำนาม)", sentence: "A dog has a very strong sense of smell in its nose." },
-            { word: "MOUTH", meaning: "ปาก (คำนาม)", sentence: "Please cover your mouth when you cough or sneeze." },
-            { word: "MOUSTACHE", meaning: "หนวด (ที่ริมฝีปากบน) (คำนาม)", sentence: "My grandfather has a thick white moustache." },
-            { word: "STOMACH", meaning: "ท้อง, ท้องน้อย (คำนาม)", sentence: "Eating too fast can give you a stomach ache." },
-            { word: "BACK", meaning: "หลัง, ถอยหลัง (คำนาม)", sentence: "He carried a heavy backpack on his back." },
-            { word: "WAIST", meaning: "สะเอว (คำนาม)", sentence: "She tied a colorful belt around her waist." },
-            { word: "TAIL", meaning: "หาง, ปลาย, ท้าย (คำนาม)", sentence: "The happy puppy wagged its tail quickly." },
-            { word: "BONE", meaning: "กระดูก, ก้าง (คำนาม)", sentence: "The dog buried its favorite bone in the yard." },
-            { word: "SKIN", meaning: "ผิวหนัง, เปลือก (คำนาม)", sentence: "Drink plenty of water to keep your skin healthy." },
-            { word: "HEART", meaning: "หัวใจ, กลางใจ (คำนาม)", sentence: "Your heart beats faster when you run." },
-            { word: "LUNG", meaning: "ปอด (คำนาม)", sentence: "Fresh air is very good for every lung." },
-            { word: "BLOOD", meaning: "เลือด (คำนาม)", sentence: "The heart pumps blood through the entire body." },
-            { word: "GRANDMOTHER", meaning: "ย่า, ยาย (คำนาม)", sentence: "My grandmother bakes delicious cookies for us." },
-            { word: "BROTHER", meaning: "น้องชาย, พี่ชาย (คำนาม)", sentence: "My older brother helps me with my homework." },
-            { word: "SISTER", meaning: "น้องสาว, พี่สาว (คำนาม)", sentence: "I share a bedroom with my younger sister." },
-            { word: "YOUNG", meaning: "หนุ่ม, สาว (คำนาม/คุณศัพท์)", sentence: "The young children played happily in the park." },
-            { word: "COUSIN", meaning: "ลูกพี่ลูกน้อง (คำนาม)", sentence: "My cousin is visiting us during the summer holiday." },
-            { word: "UNCLE", meaning: "ลุง, อาผู้ชาย, น้าผู้ชาย (คำนาม)", sentence: "My uncle taught me how to fish by the river." },
-            { word: "AUNT", meaning: "ป้า, น้าผู้หญิง, อาผู้หญิง (คำนาม)", sentence: "My aunt sent me a nice gift for my birthday." },
-            { word: "NOTEBOOK", meaning: "สมุดบันทึก (คำนาม)", sentence: "Write down the new vocabulary words in your notebook." },
-            { word: "OFFICE", meaning: "สำนักงาน (คำนาม)", sentence: "My father works in a tall office building downtown." },
-            { word: "LIBRARY", meaning: "ห้องสมุด (คำนาม)", sentence: "You can borrow interesting books from the school library." },
-            { word: "BICYCLE", meaning: "รถจักรยาน (คำนาม)", sentence: "She rides her red bicycle to the park every evening." },
-            { word: "MOTORCYCLE", meaning: "รถมอเตอร์ไซค์ (คำนาม)", sentence: "Always wear a helmet when riding a motorcycle." },
-            { word: "BUS", meaning: "รถโดยสาร (คำนาม)", sentence: "We waited at the station for the morning bus." },
-            { word: "TRAIN", meaning: "รถไฟ (คำนาม)", sentence: "The high-speed train arrived right on schedule." },
-            { word: "AIRPLANE", meaning: "เครื่องบิน (คำนาม)", sentence: "The airplane flew high above the white clouds." },
-            { word: "BOAT", meaning: "เรือ, เรือบด(ลำเล็ก) (คำนาม)", sentence: "We rowed a small wooden boat across the lake." },
-            { word: "SHIP", meaning: "เรือทะเล (คำนาม)", sentence: "The huge cargo ship sailed across the ocean." },
-            { word: "CROCODILE", meaning: "จระเข้ท้องเหลือง (คำนาม)", sentence: "A large crocodile was resting near the riverbank." },
-            { word: "GIRAFFE", meaning: "ยีราฟ (คำนาม)", sentence: "The tall giraffe eats leaves from the top of trees." },
-            { word: "MONKEY", meaning: "ลิง, ชะนี (คำนาม)", sentence: "A playful monkey swung from branch to branch." },
-            { word: "SNAKE", meaning: "งู, งูพิษ (คำนาม)", sentence: "Be careful of the green snake hiding in the grass." },
-            { word: "COBRA", meaning: "งูเห่า (คำนาม)", sentence: "The king cobra spread its hood when startled." },
-            { word: "SOLDIER", meaning: "ทหาร (คำนาม)", sentence: "The brave soldier marched in the parade." },
-            { word: "TEACHER", meaning: "ครู, ผู้สอน (คำนาม)", sentence: "Our English teacher explained the lesson clearly." },
-            { word: "DRIVER", meaning: "คนขับรถ (คำนาม)", sentence: "The bus driver greeted all the students with a smile." },
-            { word: "CARPENTER", meaning: "ช่างไม้ (คำนาม)", sentence: "A skilled carpenter built this sturdy wooden table." },
-            { word: "FISHERMEN", meaning: "ชาวประมง (คำนาม)", sentence: "The fishermen returned to the harbor with fresh fish." },
-            { word: "FARMER", meaning: "ชาวนา (คำนาม)", sentence: "The hardworking farmer grows rice and vegetables." },
-            { word: "FEBRUARY", meaning: "เดือนกุมภาพันธ์ (คำนาม)", sentence: "Valentine's Day is celebrated in February." },
-            { word: "WEDNESDAY", meaning: "วันพุธ (คำนาม)", sentence: "We have science class every Wednesday morning." },
-            { word: "AWAKE", meaning: "ตื่น (คำกริยา/คุณศัพท์)", sentence: "I was wide awake before the alarm clock rang." },
-            { word: "TROUSER", meaning: "กางเกง (คำนาม)", sentence: "He bought a new pair of dark blue trouser pants." },
-            { word: "SHORTS", meaning: "กางเกงขาสั้น, สั้น (คำนาม)", sentence: "People usually wear cotton shorts in hot weather." },
-            { word: "BELT", meaning: "เข็มขัด, แถว, แนว (คำนาม)", sentence: "Fasten your seat belt before the car starts moving." },
-            { word: "SHOES", meaning: "รองเท้า (คำนาม)", sentence: "Please take off your muddy shoes outside the door." }
+            { word: "LIVE", reading: "ไลฝ", meaning: "มีชีวิต, เป็นๆ (คุณศัพท์)", sentence: "The aquarium has many live sea creatures." },
+            { word: "DIE", reading: "ได", meaning: "ตาย, สูญสิ้น (คำนาม/กริยา)", sentence: "Plants will die without water and sunlight." },
+            { word: "DEATH", reading: "เด็ธ", meaning: "ความตาย, แน่นิ่ง (คำนาม)", sentence: "The brave hero was not afraid of death." },
+            { word: "BODY", reading: "บอดิ", meaning: "ร่างกาย, ลำตัว (คำนาม)", sentence: "Regular exercise keeps your body strong and healthy." },
+            { word: "SHAPE", reading: "เฌพ", meaning: "รูปร่าง, ทรวดทรง (คำนาม)", sentence: "A triangle is a shape with three straight sides." },
+            { word: "HAIR", reading: "แฮ", meaning: "ผม, ขน (คำนาม)", sentence: "She brushed her long brown hair before school." },
+            { word: "HEAD", reading: "เฮ็ด", meaning: "หัว (คำนาม)", sentence: "Wear a helmet to protect your head when cycling." },
+            { word: "EYE", reading: "อาย", meaning: "ตา (คำนาม)", sentence: "The doctor checked my left eye during the exam." },
+            { word: "EYELASH", reading: "อายแล็ฌ", meaning: "ขนตา, แส้ (คำนาม)", sentence: "A tiny eyelash fell onto her cheek." },
+            { word: "BROW", reading: "บราว", meaning: "หน้าผาก (คำนาม)", sentence: "He wiped the sweat from his brow after running." },
+            { word: "EYEBROW", reading: "อายบราว", meaning: "ขนคิ้ว (คำนาม)", sentence: "She raised one eyebrow in surprise." },
+            { word: "BROWS", reading: "บราวส", meaning: "คิ้ว (ทั้งสองข้าง) (คำนาม)", sentence: "He knitted his brows while thinking hard." },
+            { word: "NOSE", reading: "โนส", meaning: "จมูก (คำนาม)", sentence: "A dog has a very strong sense of smell in its nose." },
+            { word: "MOUTH", reading: "เมาธ", meaning: "ปาก (คำนาม)", sentence: "Please cover your mouth when you cough or sneeze." },
+            { word: "MOUSTACHE", reading: "มัชทาฌ", meaning: "หนวด (ที่ริมฝีปากบน) (คำนาม)", sentence: "My grandfather has a thick white moustache." },
+            { word: "STOMACH", reading: "ซทัมแม็ค", meaning: "ท้อง, ท้องน้อย (คำนาม)", sentence: "Eating too fast can give you a stomach ache." },
+            { word: "BACK", reading: "แบ็ค", meaning: "หลัง, ถอยหลัง (คำนาม)", sentence: "He carried a heavy backpack on his back." },
+            { word: "WAIST", reading: "เวซท", meaning: "สะเอว (คำนาม)", sentence: "She tied a colorful belt around her waist." },
+            { word: "TAIL", reading: "เทล", meaning: "หาง, ปลาย, ท้าย (คำนาม)", sentence: "The happy puppy wagged its tail quickly." },
+            { word: "BONE", reading: "โบน", meaning: "กระดูก, ก้าง (คำนาม)", sentence: "The dog buried its favorite bone in the yard." },
+            { word: "SKIN", reading: "ซคิน", meaning: "ผิวหนัง, เปลือก (คำนาม)", sentence: "Drink plenty of water to keep your skin healthy." },
+            { word: "HEART", reading: "ฮาท", meaning: "หัวใจ, กลางใจ (คำนาม)", sentence: "Your heart beats faster when you run." },
+            { word: "LUNG", reading: "ลัง", meaning: "ปอด (คำนาม)", sentence: "Fresh air is very good for every lung." },
+            { word: "BLOOD", reading: "บลัด", meaning: "เลือด (คำนาม)", sentence: "The heart pumps blood through the entire body." },
+            { word: "GRANDMOTHER", reading: "กแร็นด มัธเธอร์", meaning: "ย่า, ยาย (คำนาม)", sentence: "My grandmother bakes delicious cookies for us." },
+            { word: "BROTHER", reading: "บรัธเธอร์", meaning: "น้องชาย, พี่ชาย (คำนาม)", sentence: "My older brother helps me with my homework." },
+            { word: "SISTER", reading: "ซีส-เตอร์", meaning: "น้องสาว, พี่สาว (คำนาม)", sentence: "I share a bedroom with my younger sister." },
+            { word: "YOUNG", reading: "ยัง", meaning: "หนุ่ม, สาว (คำนาม/คุณศัพท์)", sentence: "The young children played happily in the park." },
+            { word: "COUSIN", reading: "คัชซิน", meaning: "ลูกพี่ลูกน้อง (คำนาม)", sentence: "My cousin is visiting us during the summer holiday." },
+            { word: "UNCLE", reading: "อังเคิล", meaning: "ลุง, อาผู้ชาย, น้าผู้ชาย (คำนาม)", sentence: "My uncle taught me how to fish by the river." },
+            { word: "AUNT", reading: "อานท", meaning: "ป้า, น้าผู้หญิง, อาผู้หญิง (คำนาม)", sentence: "My aunt sent me a nice gift for my birthday." },
+            { word: "NOTEBOOK", reading: "โนทบุค", meaning: "สมุดบันทึก (คำนาม)", sentence: "Write down the new vocabulary words in your notebook." },
+            { word: "OFFICE", reading: "อ๊อฟฟิส", meaning: "สำนักงาน (คำนาม)", sentence: "My father works in a tall office building downtown." },
+            { word: "LIBRARY", reading: "ไลเบอริ", meaning: "ห้องสมุด (คำนาม)", sentence: "You can borrow interesting books from the school library." },
+            { word: "BICYCLE", reading: "ไบ-ซิคัล", meaning: "รถจักรยาน (คำนาม)", sentence: "She rides her red bicycle to the park every evening." },
+            { word: "MOTORCYCLE", reading: "โม-เทอะ ซิคัล", meaning: "รถมอเตอร์ไซค์ (คำนาม)", sentence: "Always wear a helmet when riding a motorcycle." },
+            { word: "BUS", reading: "บัส", meaning: "รถโดยสาร (คำนาม)", sentence: "We waited at the station for the morning bus." },
+            { word: "TRAIN", reading: "เทรน", meaning: "รถไฟ (คำนาม)", sentence: "The high-speed train arrived right on schedule." },
+            { word: "AIRPLANE", reading: "แอเพลน", meaning: "เครื่องบิน (คำนาม)", sentence: "The airplane flew high above the white clouds." },
+            { word: "BOAT", reading: "โบท", meaning: "เรือ, เรือบด(ลำเล็ก) (คำนาม)", sentence: "We rowed a small wooden boat across the lake." },
+            { word: "SHIP", reading: "ฌิพ", meaning: "เรือทะเล (คำนาม)", sentence: "The huge cargo ship sailed across the ocean." },
+            { word: "CROCODILE", reading: "ครอค-โอะไดล", meaning: "จระเข้ท้องเหลือง (คำนาม)", sentence: "A large crocodile was resting near the riverbank." },
+            { word: "GIRAFFE", reading: "จิราฟ", meaning: "ยีราฟ (คำนาม)", sentence: "The tall giraffe eats leaves from the top of trees." },
+            { word: "MONKEY", reading: "มัง-คิ", meaning: "ลิง, ชะนี (คำนาม)", sentence: "A playful monkey swung from branch to branch." },
+            { word: "SNAKE", reading: "ซเนค", meaning: "งู, งูพิษ (คำนาม)", sentence: "Be careful of the green snake hiding in the grass." },
+            { word: "COBRA", reading: "โค-บระ", meaning: "งูเห่า (คำนาม)", sentence: "The king cobra spread its hood when startled." },
+            { word: "SOLDIER", reading: "โซล-เจอะ", meaning: "ทหาร (คำนาม)", sentence: "The brave soldier marched in the parade." },
+            { word: "TEACHER", reading: "ทีเชอร์", meaning: "ครู, ผู้สอน (คำนาม)", sentence: "Our English teacher explained the lesson clearly." },
+            { word: "DRIVER", reading: "ไดรเวอร์", meaning: "คนขับรถ (คำนาม)", sentence: "The bus driver greeted all the students with a smile." },
+            { word: "CARPENTER", reading: "คา-เพ็นเทอะ", meaning: "ช่างไม้ (คำนาม)", sentence: "A skilled carpenter built this sturdy wooden table." },
+            { word: "FISHERMEN", reading: "ฟิชเชอร์เมิน", meaning: "ชาวประมง (คำนาม)", sentence: "The fishermen returned to the harbor with fresh fish." },
+            { word: "FARMER", reading: "ฟา-เมอะ", meaning: "ชาวนา (คำนาม)", sentence: "The hardworking farmer grows rice and vegetables." },
+            { word: "FEBRUARY", reading: "เฟบรูเอริ", meaning: "เดือนกุมภาพันธ์ (คำนาม)", sentence: "Valentine's Day is celebrated in February." },
+            { word: "WEDNESDAY", reading: "เวนส-ดิ", meaning: "วันพุธ (คำนาม)", sentence: "We have science class every Wednesday morning." },
+            { word: "AWAKE", reading: "อะเวค", meaning: "ตื่น (คำกริยา/คุณศัพท์)", sentence: "I was wide awake before the alarm clock rang." },
+            { word: "TROUSER", reading: "เทราเซอร์", meaning: "กางเกง (คำนาม)", sentence: "He bought a new pair of dark blue trouser pants." },
+            { word: "SHORTS", reading: "ชอร์ทซ", meaning: "กางเกงขาสั้น, สั้น (คำนาม)", sentence: "People usually wear cotton shorts in hot weather." },
+            { word: "BELT", reading: "เบ็ลท", meaning: "เข็มขัด, แถว, แนว (คำนาม)", sentence: "Fasten your seat belt before the car starts moving." },
+            { word: "SHOES", reading: "ฌูส์", meaning: "รองเท้า (คำนาม)", sentence: "Please take off your muddy shoes outside the door." }
         ];
 
-        // จัดกลุ่มคำศัพท์ตามจำนวนตัวอักษรอัตโนมัติ (All = รวมทุกคำ, Easy = 3-5 ตัว, Medium = 6-8 ตัว, Hard = 9+ ตัว)
+        // เรียงลำดับคำศัพท์ทั้งหมดตั้งแต่ A ถึง Z และไม่แบ่งระดับความยาก-ง่าย เพื่อให้ผู้เล่นวิเคราะห์ด้วยตนเอง
+        const SORTED_WORDS_AZ = [...CUSTOM_WORDS].sort((a, b) => a.word.localeCompare(b.word));
+
         const WORD_BANK = {
-            all: CUSTOM_WORDS,
-            easy: CUSTOM_WORDS.filter(w => w.word.length <= 5),
-            medium: CUSTOM_WORDS.filter(w => w.word.length >= 6 && w.word.length <= 8),
-            hard: CUSTOM_WORDS.filter(w => w.word.length >= 9)
+            all: SORTED_WORDS_AZ
         };
 
         /**
@@ -648,7 +817,7 @@
          */
         let gameState = {
             mode: 'practice',       // 'practice' | 'competition'
-            difficulty: 'all',      // 'all' | 'easy' | 'medium' | 'hard'
+            difficulty: 'all',      // รวมทุกคำแบบคละกัน (A-Z)
             sfxEnabled: true,
             questions: [],
             currentIndex: 0,
@@ -663,11 +832,8 @@
             isAnswered: false,
             history: [],            // เก็บประวัติการตอบแต่ละข้อ
             selectedVoice: null,
-            usedWordsByDiff: {      // เก็บคำศัพท์ที่สุ่มไปแล้วในแต่ละระดับ เพื่อไม่ให้ซ้ำกันในรอบถัดไป
-                all: new Set(),
-                easy: new Set(),
-                medium: new Set(),
-                hard: new Set()
+            usedWordsByDiff: {      // เก็บคำศัพท์ที่สุ่มไปแล้ว เพื่อไม่ให้ซ้ำกันในรอบถัดไป
+                all: new Set()
             }
         };
 
@@ -856,24 +1022,76 @@
         }
 
         function selectDifficulty(diff) {
-            gameState.difficulty = diff;
+            gameState.difficulty = 'all';
+            const countEl = document.getElementById('start-word-count');
+            if (countEl) {
+                countEl.textContent = WORD_BANK.all.length;
+            }
+        }
+
+        // ฟังก์ชันสำหรับ Modal ดูคลังคำศัพท์ก่อนเริ่มเกม (เรียง A - Z ทั้งหมด)
+        function openWordListModal() {
             sfxKeyTap();
+            document.getElementById('wordlist-search').value = '';
+            renderWordListModal();
+            document.getElementById('wordlist-modal').classList.remove('hidden');
+        }
 
-            const levels = ['all', 'easy', 'medium', 'hard'];
-            const activeColors = {
-                all: 'bg-honey-base/70',
-                easy: 'bg-mint/30',
-                medium: 'bg-honey-base/60',
-                hard: 'bg-coral/25'
-            };
+        function renderWordListModal() {
+            const list = WORD_BANK.all || [];
+            const query = (document.getElementById('wordlist-search').value || '').trim().toLowerCase();
 
-            levels.forEach(lvl => {
-                const el = document.getElementById(`btn-diff-${lvl}`);
-                if (lvl === diff) {
-                    el.className = `diff-card p-2.5 rounded-xl border-2 border-choco ${activeColors[lvl]} text-choco font-bold text-center transition`;
-                } else {
-                    el.className = `diff-card p-2.5 rounded-xl border-2 border-gray-200 bg-white text-choco/70 font-bold text-center hover:border-honey-base transition`;
-                }
+            const filtered = list.filter(item =>
+                item.word.toLowerCase().includes(query) ||
+                item.reading.toLowerCase().includes(query) ||
+                item.meaning.toLowerCase().includes(query)
+            );
+
+            document.getElementById('modal-total-words').textContent = filtered.length;
+
+            const container = document.getElementById('wordlist-container');
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-choco/60">
+                        <div class="text-4xl mb-2">🔍</div>
+                        <p class="font-bold">ไม่พบคำศัพท์ที่ค้นหา</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-honey-base/80 hover:border-choco transition flex items-center justify-between gap-3 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-start sm:items-center gap-3 sm:gap-4 flex-grow min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-honey-base/50 text-choco font-display font-bold text-sm flex items-center justify-center shrink-0">
+                            ${idx + 1}
+                        </span>
+                        <div class="min-w-0 flex-grow">
+                            <div class="flex flex-wrap items-baseline gap-2">
+                                <span class="font-display font-bold text-lg sm:text-2xl text-choco tracking-wider">${item.word}</span>
+                                <span class="text-xs sm:text-sm font-bold text-honey-deep bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200">
+                                    คำอ่าน: ${item.reading}
+                                </span>
+                            </div>
+                            <div class="text-xs sm:text-sm text-choco/90 font-medium mt-1">
+                                <span class="text-choco/60">ความหมาย:</span> ${item.meaning}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="speakText('${item.word.toLowerCase()}', 1.0)" class="btn-3d w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-honey-base hover:bg-yellow-400 border-2 border-choco text-choco flex items-center justify-center" title="ฟังเสียงอ่านปกติ">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button type="button" onclick="speakText('${item.word.toLowerCase()}', 0.55)" class="btn-3d w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-200 hover:bg-sky-300 border-2 border-choco text-choco flex items-center justify-center text-sm" title="ฟังเสียงพูดช้าลง">
+                            🐢
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
             });
         }
 
@@ -939,10 +1157,8 @@
 
             // ตั้งค่าป้ายบอกโหมด
             const modeLabel = gameState.mode === 'practice' ? 'Practice Mode' : 'Competition';
-            const diffNames = { all: 'All Words (59)', easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-            const diffLabel = diffNames[gameState.difficulty] || 'All';
             document.getElementById('hud-mode').textContent = modeLabel;
-            document.getElementById('hud-level').textContent = `Level: ${diffLabel}`;
+            document.getElementById('hud-level').textContent = `Mixed Pool (${WORD_BANK.all.length} Words)`;
 
             // แสดง/ซ่อน HUD เฉพาะโหมดแข่งขัน
             if (gameState.mode === 'competition') {
