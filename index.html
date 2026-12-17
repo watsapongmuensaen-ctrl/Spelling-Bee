@@ -47,10 +47,24 @@
         /* ================= 3D CLAYMORPHISM SCENE & DECORATIONS ================= */
         .bg-3d-stage {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
             pointer-events: none;
             z-index: 0;
             overflow: hidden;
+        }
+
+        /* ก้อนเมฆ 3D นุ่มนวล */
+        .cloud-3d {
+            position: absolute;
+            background: linear-gradient(180deg, #FFFFFF 0%, #EEF4FC 100%);
+            border-radius: 999px;
+            box-shadow:
+                inset -6px -8px 14px rgba(170, 192, 224, 0.55),
+                inset 6px 6px 12px #FFFFFF,
+                0 16px 28px rgba(164, 120, 62, 0.16);
         }
 
         /* ก้อนเมฆ 3D นุ่มนวล */
