@@ -66,17 +66,6 @@
                 inset 6px 6px 12px #FFFFFF,
                 0 16px 28px rgba(164, 120, 62, 0.16);
         }
-
-        /* ก้อนเมฆ 3D นุ่มนวล */
-        .cloud-3d {
-            position: absolute;
-            background: linear-gradient(180deg, #FFFFFF 0%, #F3F6FA 100%);
-            border-radius: 999px;
-            box-shadow:
-                inset -6px -8px 14px rgba(180, 198, 224, 0.45),
-                inset 6px 6px 12px #FFFFFF,
-                0 16px 28px rgba(164, 120, 62, 0.12);
-        }
         .cloud-3d::before,
         .cloud-3d::after {
             content: '';
@@ -171,11 +160,25 @@
 
         /* กรอบการ์ดสไตล์ 3D Clay Card */
         .clay-card {
-            background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF9 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 253, 249, 0.92) 100%);
+            backdrop-filter: blur(8px);
             box-shadow:
                 0 12px 0 #4A3B32,
-                0 22px 38px rgba(74, 59, 50, 0.18),
-                inset 0 4px 8px rgba(255, 255, 255, 0.9);
+                0 22px 38px rgba(74, 59, 50, 0.22),
+                inset 0 4px 8px rgba(255, 255, 255, 0.95);
+        }
+
+        /* เอฟเฟกต์พุเฉลิมฉลอง (Confetti) */
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg) scale(0.7); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -10px;
+            z-index: 60;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
         }
 
         /* อนิเมชันมาสคอตน้องผึ้ง */
@@ -449,17 +452,22 @@
         </section>
 
         <!-- 2. หน้าเล่นเกม (GAMEPLAY SCREEN) -->
-        <section id="screen-game" class="hidden w-full max-w-4xl flex flex-col items-center gap-4 sm:gap-6">
+        <section id="screen-game" class="hidden w-full max-w-4xl flex flex-col items-center gap-4">
             
-            <!-- กล่องควบคุมหลัก -->
+            <!-- การ์ดหลักสำหรับฟังเสียงและแสดงช่องสะกดคำ -->
             <div class="w-full clay-card rounded-3xl border-4 border-choco p-5 sm:p-8 relative">
                 
-                <!-- หมายเลขข้อ -->
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs sm:text-sm font-bold bg-honey-light border border-honey-base px-3 py-1 rounded-full text-choco">
+                <!-- หมายเลขข้อ & แถบภารกิจเก็บน้ำผึ้ง (Honey Quest) -->
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <span class="text-xs sm:text-sm lg:text-base font-bold bg-honey-light border border-honey-base px-3 py-1 rounded-full text-choco">
                         คำที่ <span id="question-number">1</span> <span id="question-total">/ 10</span>
                     </span>
-                    <span id="word-length-hint" class="text-xs sm:text-sm font-bold text-honey-deep bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
+                    <div class="flex-grow max-w-xs mx-2 hidden sm:block">
+                        <div class="w-full h-3.5 bg-honey-light rounded-full border-2 border-choco overflow-hidden p-0.5">
+                            <div id="quest-progress-bar" class="h-full bg-gradient-to-r from-honey-base to-honey-deep rounded-full transition-all duration-500" style="width: 10%;"></div>
+                        </div>
+                    </div>
+                    <span id="word-length-hint" class="text-xs sm:text-sm lg:text-base font-bold text-honey-deep bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
                         จำนวน: 5 ตัวอักษร
                     </span>
                 </div>
@@ -510,17 +518,29 @@
 
                     <!-- ปุ่มตัวช่วยการแข่งขัน (Competition Controls) -->
                     <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                        <button onclick="speakCurrentWord(1.0)" class="btn-3d px-4 py-2.5 bg-honey-base hover:bg-yellow-400 text-choco font-bold rounded-2xl border-2 border-choco text-sm flex items-center gap-2">
+                        <button onclick="speakCurrentWord(1.0)" class="btn-3d px-4 py-2.5 bg-honey-base hover:bg-yellow-400 text-choco font-bold rounded-2xl border-2 border-choco text-sm sm:text-base flex items-center gap-2">
                             <i class="fa-solid fa-volume-high text-base"></i>
                             <span>ฟังอีกครั้ง</span>
                         </button>
-                        <button onclick="speakCurrentWord(0.55)" class="btn-3d px-4 py-2.5 bg-sky-200 hover:bg-sky-300 text-choco font-bold rounded-2xl border-2 border-choco text-sm flex items-center gap-2">
+                        <button onclick="speakCurrentWord(0.55)" class="btn-3d px-4 py-2.5 bg-sky-200 hover:bg-sky-300 text-choco font-bold rounded-2xl border-2 border-choco text-sm sm:text-base flex items-center gap-2">
                             <span>🐢</span>
                             <span>พูดช้าลง</span>
                         </button>
-                        <button onclick="speakDefinitionAndContext()" class="btn-3d px-4 py-2.5 bg-purple-200 hover:bg-purple-300 text-choco font-bold rounded-2xl border-2 border-choco text-sm flex items-center gap-2">
+                        <button onclick="speakDefinitionAndContext()" class="btn-3d px-4 py-2.5 bg-purple-200 hover:bg-purple-300 text-choco font-bold rounded-2xl border-2 border-choco text-sm sm:text-base flex items-center gap-2">
                             <span>📖</span>
                             <span>ความหมาย / ตัวอย่าง</span>
+                        </button>
+                    </div>
+
+                    <!-- ปุ่มตัวช่วยพิเศษ (Power-Ups) -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5">
+                        <button id="btn-powerup-hint" onclick="useLetterHint()" class="btn-3d px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-choco font-bold rounded-xl border-2 border-choco text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🔍 เผย 1 ตัวอักษร</span>
+                            <span id="hint-count-badge" class="bg-choco text-white text-xs px-1.5 py-0.5 rounded-full">2</span>
+                        </button>
+                        <button id="btn-powerup-skip" onclick="useSkipWord()" class="btn-3d px-3 py-1.5 bg-teal-100 hover:bg-teal-200 text-choco font-bold rounded-xl border-2 border-choco text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>⏭️ ข้ามคำนี้</span>
+                            <span id="skip-count-badge" class="bg-choco text-white text-xs px-1.5 py-0.5 rounded-full">1</span>
                         </button>
                     </div>
                 </div>
@@ -565,43 +585,43 @@
             </div>
 
             <!-- แป้นพิมพ์บนหน้าจอ (ON-SCREEN QWERTY KEYBOARD) -->
-            <div id="onscreen-keyboard" class="w-full max-w-3xl clay-card p-2.5 sm:p-4 rounded-3xl border-4 border-choco">
+            <div id="onscreen-keyboard" class="w-full max-w-4xl clay-card p-2.5 sm:p-4 rounded-3xl border-4 border-choco">
                 <!-- แถวที่ 1: Q - P -->
                 <div class="flex justify-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2">
-                    <button onclick="handleLetterInput('Q')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">Q</button>
-                    <button onclick="handleLetterInput('W')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">W</button>
-                    <button onclick="handleLetterInput('E')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">E</button>
-                    <button onclick="handleLetterInput('R')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">R</button>
-                    <button onclick="handleLetterInput('T')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">T</button>
-                    <button onclick="handleLetterInput('Y')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">Y</button>
-                    <button onclick="handleLetterInput('U')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">U</button>
-                    <button onclick="handleLetterInput('I')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">I</button>
-                    <button onclick="handleLetterInput('O')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">O</button>
-                    <button onclick="handleLetterInput('P')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">P</button>
+                    <button onclick="handleLetterInput('Q')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">Q</button>
+                    <button onclick="handleLetterInput('W')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">W</button>
+                    <button onclick="handleLetterInput('E')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">E</button>
+                    <button onclick="handleLetterInput('R')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">R</button>
+                    <button onclick="handleLetterInput('T')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">T</button>
+                    <button onclick="handleLetterInput('Y')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">Y</button>
+                    <button onclick="handleLetterInput('U')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">U</button>
+                    <button onclick="handleLetterInput('I')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">I</button>
+                    <button onclick="handleLetterInput('O')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">O</button>
+                    <button onclick="handleLetterInput('P')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">P</button>
                 </div>
                 <!-- แถวที่ 2: A - L -->
                 <div class="flex justify-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2 px-3">
-                    <button onclick="handleLetterInput('A')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">A</button>
-                    <button onclick="handleLetterInput('S')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">S</button>
-                    <button onclick="handleLetterInput('D')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">D</button>
-                    <button onclick="handleLetterInput('F')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">F</button>
-                    <button onclick="handleLetterInput('G')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">G</button>
-                    <button onclick="handleLetterInput('H')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">H</button>
-                    <button onclick="handleLetterInput('J')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">J</button>
-                    <button onclick="handleLetterInput('K')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">K</button>
-                    <button onclick="handleLetterInput('L')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">L</button>
+                    <button onclick="handleLetterInput('A')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">A</button>
+                    <button onclick="handleLetterInput('S')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">S</button>
+                    <button onclick="handleLetterInput('D')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">D</button>
+                    <button onclick="handleLetterInput('F')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">F</button>
+                    <button onclick="handleLetterInput('G')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">G</button>
+                    <button onclick="handleLetterInput('H')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">H</button>
+                    <button onclick="handleLetterInput('J')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">J</button>
+                    <button onclick="handleLetterInput('K')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">K</button>
+                    <button onclick="handleLetterInput('L')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">L</button>
                 </div>
                 <!-- แถวที่ 3: Z - M + Backspace -->
                 <div class="flex justify-center gap-1 sm:gap-1.5 px-1">
-                    <button onclick="handleLetterInput('Z')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">Z</button>
-                    <button onclick="handleLetterInput('X')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">X</button>
-                    <button onclick="handleLetterInput('C')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">C</button>
-                    <button onclick="handleLetterInput('V')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">V</button>
-                    <button onclick="handleLetterInput('B')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">B</button>
-                    <button onclick="handleLetterInput('N')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">N</button>
-                    <button onclick="handleLetterInput('M')" class="key-btn flex-1 max-w-[48px] h-11 sm:h-12 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-base sm:text-lg text-choco">M</button>
-                    <button onclick="handleBackspace()" class="key-btn px-3 sm:px-5 h-11 sm:h-12 bg-coral/20 hover:bg-coral/40 border-2 border-choco rounded-xl font-bold text-choco flex items-center justify-center" title="ลบตัวอักษร">
-                        <i class="fa-solid fa-delete-left text-lg"></i>
+                    <button onclick="handleLetterInput('Z')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">Z</button>
+                    <button onclick="handleLetterInput('X')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">X</button>
+                    <button onclick="handleLetterInput('C')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">C</button>
+                    <button onclick="handleLetterInput('V')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">V</button>
+                    <button onclick="handleLetterInput('B')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">B</button>
+                    <button onclick="handleLetterInput('N')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">N</button>
+                    <button onclick="handleLetterInput('M')" class="key-btn flex-1 max-w-[58px] h-11 sm:h-14 lg:h-16 bg-honey-light hover:bg-honey-base border-2 border-choco rounded-xl font-display font-bold text-lg sm:text-2xl lg:text-3xl text-choco">M</button>
+                    <button onclick="handleBackspace()" class="key-btn px-3 sm:px-6 h-11 sm:h-14 lg:h-16 bg-coral/20 hover:bg-coral/40 border-2 border-choco rounded-xl font-bold text-choco flex items-center justify-center" title="ลบตัวอักษร">
+                        <i class="fa-solid fa-delete-left text-lg sm:text-2xl"></i>
                     </button>
                 </div>
             </div>
@@ -654,7 +674,7 @@
 
     <!-- ================= FOOTER ================= -->
     <footer class="w-full text-center py-3 text-xs text-choco/80 font-medium relative z-10">
-        🐝 Spelling Bee Interactive Web Game • รองรับทั้งคีย์บอร์ดและหน้าจอสัมผัส
+        🐝 Spelling Bee Interactive Web Game • 3D Clay Edition (v2.5)
     </footer>
 
     <!-- ================= MODALS (กล่องข้อความแจ้งเตือนและกติกา) ================= -->
@@ -844,6 +864,8 @@
             timerInterval: null,
             autoNextTimeout: null,
             isAnswered: false,
+            hintsLeft: 2,
+            skipsLeft: 1,
             history: [],            // เก็บประวัติการตอบแต่ละข้อ
             selectedVoice: null,
             usedWordsByDiff: {      // เก็บคำศัพท์ที่สุ่มไปแล้ว เพื่อไม่ให้ซ้ำกันในรอบถัดไป
@@ -1159,6 +1181,8 @@
             gameState.streak = 0;
             gameState.maxStreak = 0;
             gameState.lives = 3;
+            gameState.hintsLeft = 2;
+            gameState.skipsLeft = 1;
             gameState.history = [];
 
             // อัปเดต UI ส่วนหัว
@@ -1190,14 +1214,20 @@
         function loadQuestion() {
             clearInterval(gameState.timerInterval);
             clearTimeout(gameState.autoNextTimeout);
-            gameState.currentInput = '';
             gameState.isAnswered = false;
+            gameState.currentInput = '';
 
             const currentObj = gameState.questions[gameState.currentIndex];
+            if (!currentObj) return;
 
-            // อัปเดตเลขข้อ
+            // อัปเดตเลขข้อและแถบภารกิจเก็บน้ำผึ้ง
             document.getElementById('question-number').textContent = gameState.currentIndex + 1;
             document.getElementById('question-total').textContent = `/ ${gameState.questions.length}`;
+            const progressPct = ((gameState.currentIndex + 1) / gameState.questions.length) * 100;
+            document.getElementById('quest-progress-bar').style.width = `${progressPct}%`;
+
+            // อัปเดตปุ่ม Power-ups
+            updatePowerUpButtons();
 
             // แสดงจำนวนตัวอักษรเฉพาะโหมดฝึกซ้อม (โหมดแข่งขันซ่อนไว้เพื่อให้ท้าทายเหมือนแข่งจริง)
             const hintEl = document.getElementById('word-length-hint');
@@ -1255,6 +1285,10 @@
             const currentObj = gameState.questions[gameState.currentIndex];
             const targetLen = currentObj.word.length;
             const inputChars = gameState.currentInput.split('');
+            const isLongWord = targetLen >= 9;
+            const sizeClasses = isLongWord
+                ? 'w-8 h-11 sm:w-12 sm:h-14 lg:w-14 lg:h-16 text-xl sm:text-3xl lg:text-4xl'
+                : 'w-10 h-12 sm:w-14 sm:h-16 lg:w-16 lg:h-20 text-2xl sm:text-4xl lg:text-5xl';
 
             if (gameState.mode === 'practice') {
                 // โหมดฝึกซ้อม: แสดงกรอบสี่เหลี่ยมตามจำนวนตัวอักษรที่แท้จริง
@@ -1262,7 +1296,7 @@
                     const char = inputChars[i] || '';
                     const isCurrentCursor = (i === inputChars.length && !gameState.isAnswered);
                     const slot = document.createElement('div');
-                    slot.className = `letter-box w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-b-4 border-2 flex items-center justify-center font-display font-bold text-2xl sm:text-3xl ${
+                    slot.className = `letter-box ${sizeClasses} rounded-xl border-b-4 border-2 flex items-center justify-center font-display font-bold ${
                         char 
                         ? 'bg-honey-base/40 border-choco text-choco letter-pop' 
                         : isCurrentCursor 
@@ -1276,17 +1310,78 @@
                 // โหมดแข่งขันจริง: แสดงตัวอักษรที่พิมพ์ออกมาเรื่อยๆ โดยไม่บอกจำนวนตัวอักษรล่วงหน้า
                 if (inputChars.length === 0) {
                     const placeholder = document.createElement('div');
-                    placeholder.className = 'px-6 py-3 rounded-2xl border-2 border-dashed border-gray-300 text-gray-400 font-medium text-sm sm:text-base';
+                    placeholder.className = 'px-6 py-3 rounded-2xl border-2 border-dashed border-gray-300 text-gray-400 font-medium text-sm sm:text-lg';
                     placeholder.textContent = 'ฟังเสียงแล้วพิมพ์สะกดคำเลย...';
                     container.appendChild(placeholder);
                 } else {
                     inputChars.forEach((char) => {
                         const slot = document.createElement('div');
-                        slot.className = 'letter-box letter-pop w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-b-4 border-2 bg-honey-base/40 border-choco text-choco flex items-center justify-center font-display font-bold text-2xl sm:text-3xl';
+                        slot.className = `letter-box letter-pop ${sizeClasses} rounded-xl border-b-4 border-2 bg-honey-base/40 border-choco text-choco flex items-center justify-center font-display font-bold`;
                         slot.textContent = char;
                         container.appendChild(slot);
                     });
                 }
+            }
+        }
+
+        function updatePowerUpButtons() {
+            const hintBtn = document.getElementById('btn-powerup-hint');
+            const skipBtn = document.getElementById('btn-powerup-skip');
+            document.getElementById('hint-count-badge').textContent = gameState.hintsLeft;
+            document.getElementById('skip-count-badge').textContent = gameState.skipsLeft;
+            hintBtn.disabled = gameState.hintsLeft <= 0 || gameState.isAnswered;
+            skipBtn.disabled = gameState.skipsLeft <= 0 || gameState.isAnswered;
+        }
+
+        function useLetterHint() {
+            if (gameState.isAnswered || gameState.hintsLeft <= 0) return;
+            const currentObj = gameState.questions[gameState.currentIndex];
+            const targetWord = currentObj.word.toUpperCase();
+
+            // หาตำแหน่งตัวอักษรแรกที่ยังไม่ตรงกับเฉลย
+            let nextIndex = 0;
+            while (nextIndex < gameState.currentInput.length && gameState.currentInput[nextIndex] === targetWord[nextIndex]) {
+                nextIndex++;
+            }
+
+            if (nextIndex >= targetWord.length) return;
+
+            gameState.currentInput = targetWord.slice(0, nextIndex + 1);
+            gameState.hintsLeft--;
+            sfxKeyTap();
+            renderLetterSlots();
+            updatePowerUpButtons();
+        }
+
+        function useSkipWord() {
+            if (gameState.isAnswered || gameState.skipsLeft <= 0) return;
+            clearInterval(gameState.timerInterval);
+            gameState.skipsLeft--;
+            gameState.isAnswered = true;
+            sfxKeyTap();
+
+            const currentObj = gameState.questions[gameState.currentIndex];
+            gameState.history.push({
+                word: currentObj.word,
+                userWord: '(ข้ามคำ)',
+                meaning: currentObj.meaning,
+                isCorrect: false
+            });
+
+            updatePowerUpButtons();
+            nextQuestion();
+        }
+
+        function launchConfetti() {
+            const icons = ['🍯', '🐝', '✨', '🌼', '⭐'];
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece text-xl sm:text-2xl';
+                el.textContent = icons[Math.floor(Math.random() * icons.length)];
+                el.style.left = `${Math.random() * 96}vw`;
+                el.style.animationDuration = `${1.1 + Math.random() * 0.9}s`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2100);
             }
         }
 
@@ -1340,6 +1435,7 @@
                 // ตอบถูก!
                 sfxCorrect();
                 setBeeMood('happy');
+                launchConfetti();
 
                 // คำนวณคะแนน (โหมดแข่งขันได้โบนัสจากเวลาที่เหลือ)
                 const wordLen = currentObj.word.length;
